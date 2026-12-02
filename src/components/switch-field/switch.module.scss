@@ -118,11 +118,11 @@
 			&[data-checked] {
 				background: var(
 					--kit-switch-invalid-on-bg,
-					var(--sys-color-error-fg)
+					var(--sys-color-error-solid)
 				);
 				color: var(
 					--kit-switch-thumb-invalid-on-bg,
-					var(--sys-color-error-bg)
+					var(--sys-color-error-on-solid)
 				);
 			}
 		}

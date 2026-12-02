@@ -70,8 +70,8 @@
 
 	.button[data-tone="danger"] {
 		&[data-variant="primary"] {
-			--_kit-button-bg: var(--sys-color-error-fg);
-			--_kit-button-fg: var(--sys-color-error-bg);
+			--_kit-button-bg: var(--sys-color-error-solid);
+			--_kit-button-fg: var(--sys-color-error-on-solid);
 		}
 
 		&[data-variant="secondary"] {

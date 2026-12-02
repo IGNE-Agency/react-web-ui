@@ -21,8 +21,8 @@
 	}
 
 	&[data-variant="solid"] {
-		--#{$prefix}-bg: var(--sys-color-neutral-fg);
-		--#{$prefix}-fg: var(--sys-color-neutral-bg);
+		--#{$prefix}-bg: var(--sys-color-neutral-solid);
+		--#{$prefix}-fg: var(--sys-color-neutral-on-solid);
 		--#{$prefix}-border: transparent;
 	}
 
@@ -41,8 +41,8 @@
 			}
 
 			&[data-variant="solid"] {
-				--#{$prefix}-bg: var(--sys-color-#{$tone}-fg);
-				--#{$prefix}-fg: var(--sys-color-#{$tone}-bg);
+				--#{$prefix}-bg: var(--sys-color-#{$tone}-solid);
+				--#{$prefix}-fg: var(--sys-color-#{$tone}-on-solid);
 				--#{$prefix}-border: transparent;
 			}
 

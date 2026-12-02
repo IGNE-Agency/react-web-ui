@@ -86,11 +86,11 @@ $size: var(--sys-unit-16);
 	);
 	--_kit-checkbox-checked-bg: var(
 		--kit-checkbox-invalid-checked-bg,
-		var(--sys-color-error-fg)
+		var(--sys-color-error-solid)
 	);
 	--_kit-checkbox-fg: var(
 		--kit-checkbox-invalid-fg,
-		var(--sys-color-error-bg)
+		var(--sys-color-error-on-solid)
 	);
 }
 

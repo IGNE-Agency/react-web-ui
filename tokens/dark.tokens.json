@@ -30,6 +30,14 @@
 				"border": {
 					"$type": "color",
 					"$value": "{ref.green.650}"
+				},
+				"solid": {
+					"$type": "color",
+					"$value": "{ref.green.150}"
+				},
+				"on-solid": {
+					"$type": "color",
+					"$value": "{ref.green.750}"
 				}
 			},
 			"info": {
@@ -44,6 +52,14 @@
 				"border": {
 					"$type": "color",
 					"$value": "{ref.blue.600}"
+				},
+				"solid": {
+					"$type": "color",
+					"$value": "{ref.blue.100}"
+				},
+				"on-solid": {
+					"$type": "color",
+					"$value": "{ref.blue.700}"
 				}
 			},
 			"warning": {
@@ -58,6 +74,14 @@
 				"border": {
 					"$type": "color",
 					"$value": "{ref.orange.700}"
+				},
+				"solid": {
+					"$type": "color",
+					"$value": "{ref.orange.150}"
+				},
+				"on-solid": {
+					"$type": "color",
+					"$value": "{ref.orange.750}"
 				}
 			},
 			"error": {
@@ -76,6 +100,14 @@
 				"outline": {
 					"$type": "color",
 					"$value": "{ref.red.400}"
+				},
+				"solid": {
+					"$type": "color",
+					"$value": "{ref.red.100}"
+				},
+				"on-solid": {
+					"$type": "color",
+					"$value": "{ref.red.750}"
 				}
 			},
 			"neutral": {
@@ -90,6 +122,14 @@
 				"border": {
 					"$type": "color",
 					"$value": "{ref.neutral.450}"
+				},
+				"solid": {
+					"$type": "color",
+					"$value": "{ref.neutral.50}"
+				},
+				"on-solid": {
+					"$type": "color",
+					"$value": "{ref.neutral.600}"
 				}
 			},
 			"text": {

@@ -864,7 +864,7 @@ Nobody likes being corrected mid-sentence. A form says nothing about errors whil
 
 A chip, a badge or a tag is a word pinned to something else: a status on a row, a count on a tab, a filter that's switched on. It annotates, so it has to stay quieter than the thing it belongs to. And its colour carries meaning, so the same tone has to mean the same thing on every screen.
 
-Here anything that carries a tone and a variant colours itself from one shared table of tones, which sets its fill, its ink and its border. Sharing one table is what stops these drifting: a new tone lands everywhere at once. The solid variant swaps [the role's own pair](?path=/docs/design-system-foundation-token-architecture--docs#a-component-reads-a-role-never-a-step) rather than bringing in a fourth colour, so it follows the theme.
+Here anything that carries a tone and a variant colours itself from one shared table of tones, which sets its fill, its ink and its border. Sharing one table is what stops these drifting: a new tone lands everywhere at once. The solid variant reads [the role's own solid fill and the ink made for it](?path=/docs/design-system-foundation-colour--docs#a-status-fill-always-takes-its-own-ink), never the container and ink swapped: a theme may make the container translucent, and then the swapped text would vanish.
 
 Shape and size come from one shared tag shell, which wraps the table of tones and adds the pill. A chip sits at the small label size. It is usually one of several in a row or a cell, and at body size a row of them is the loudest thing on the page instead of a note on the thing it belongs to.
 
@@ -1825,12 +1825,22 @@ On submit every problem shows at once, and the first invalid field takes focus a
 
 </Details>
 
-<Details title="The solid variant swaps the role's own pair instead of adding a colour">
+<Details title="The solid variant reads the role's solid pair, never its container and ink swapped">
 
 Explained in [Labels pinned to things](#labels-pinned-to-things).
 
 <DoDont>
-<Example kind="do" caption="Solid swaps the role's own pair, so it re-points with the theme.">
+<Example kind="do" caption="The role's solid fill with the ink made for it, so each re-points on its own.">
+
+```scss
+&[data-variant="solid"] {
+	--_kit-chip-bg: var(--sys-color-error-solid);
+	--_kit-chip-fg: var(--sys-color-error-on-solid);
+}
+```
+
+</Example>
+<Example kind="dont" caption="The container turned into ink: a theme that makes the container translucent makes the text vanish.">
 
 ```scss
 &[data-variant="solid"] {

@@ -46,6 +46,16 @@
 				"border": {
 					"$type": "color",
 					"$value": "{ref.green.200}"
+				},
+				"solid": {
+					"$description": "The loud fill of a solid tag, badge or button in this role",
+					"$type": "color",
+					"$value": "{ref.green.700}"
+				},
+				"on-solid": {
+					"$description": "Text and icons on this role's solid fill",
+					"$type": "color",
+					"$value": "{ref.green.50}"
 				}
 			},
 			"info": {
@@ -61,6 +71,16 @@
 				"border": {
 					"$type": "color",
 					"$value": "{ref.blue.200}"
+				},
+				"solid": {
+					"$description": "The loud fill of a solid tag, badge or button in this role",
+					"$type": "color",
+					"$value": "{ref.blue.700}"
+				},
+				"on-solid": {
+					"$description": "Text and icons on this role's solid fill",
+					"$type": "color",
+					"$value": "{ref.blue.50}"
 				}
 			},
 			"warning": {
@@ -76,6 +96,16 @@
 				"border": {
 					"$type": "color",
 					"$value": "{ref.orange.200}"
+				},
+				"solid": {
+					"$description": "The loud fill of a solid tag, badge or button in this role",
+					"$type": "color",
+					"$value": "{ref.orange.700}"
+				},
+				"on-solid": {
+					"$description": "Text and icons on this role's solid fill",
+					"$type": "color",
+					"$value": "{ref.orange.50}"
 				}
 			},
 			"error": {
@@ -95,6 +125,16 @@
 				"outline": {
 					"$type": "color",
 					"$value": "{ref.red.250}"
+				},
+				"solid": {
+					"$description": "The loud fill of a solid tag, badge or button in this role",
+					"$type": "color",
+					"$value": "{ref.red.700}"
+				},
+				"on-solid": {
+					"$description": "Text and icons on this role's solid fill",
+					"$type": "color",
+					"$value": "{ref.red.50}"
 				}
 			},
 			"neutral": {
@@ -110,6 +150,16 @@
 				"border": {
 					"$type": "color",
 					"$value": "{ref.neutral.200}"
+				},
+				"solid": {
+					"$description": "The loud fill of a solid tag, badge or button in this role",
+					"$type": "color",
+					"$value": "{ref.neutral.700}"
+				},
+				"on-solid": {
+					"$description": "Text and icons on this role's solid fill",
+					"$type": "color",
+					"$value": "{ref.neutral.50}"
 				}
 			},
 			"text": {

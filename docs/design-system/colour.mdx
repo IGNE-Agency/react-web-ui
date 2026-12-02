@@ -220,13 +220,18 @@ A handful of the roles a screen leans on most, as each one looks in both themes,
 						fill: "sys.color.success.bg",
 						ink: "sys.color.success.fg",
 					},
+					{
+						label: "Error, solid",
+						fill: "sys.color.error.solid",
+						ink: "sys.color.error.on-solid",
+					},
 				],
 			},
 		]}
 	/>
 </Specimen>
 
-A status role's container and ink are a pair, exactly like the brand fill and its ink. Always use them together.
+A status role's container and ink are a pair, exactly like the brand fill and its ink. Always use them together. Its loud form, a solid badge or a danger button, is a second pair: the solid fill and the ink made for it. It is never the first pair swapped, since a theme may tint the container so lightly, or so translucently, that it can't carry text.
 
 <DoDont>
 	<Example
@@ -963,7 +968,7 @@ Shown in [Ramps](#ramps).
 
 <Details title="A status fill always takes its own ink">
 
-A status role's container and ink are a pair, like the brand fill and its ink: the warning container with the warning ink. Explained in [Roles](#roles).
+A status role's container and ink are a pair, like the brand fill and its ink: the warning container with the warning ink. Its solid fill pairs with its on-solid ink. Explained in [Roles](#roles).
 
 <DoDont>
 <Example kind="do" caption="The warning fill carries its own warning ink.">
