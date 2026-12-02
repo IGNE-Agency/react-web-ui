@@ -1,4 +1,4 @@
-@use "../src/style/focus.scss" as focus;
+@use "../src/style/public/focus.scss" as focus;
 
 @scope (:global(.sbdocs), :global(.docs-preview)) to (:global(.kit-preview), :global(.sb-s\74 ory), :global(.docs-s\74 ory)) {
 	.frame {

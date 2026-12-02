@@ -1,4 +1,4 @@
-@use "./focus.scss" as focus;
+@use "./public/focus.scss" as focus;
 
 /// The strip a row of tabs sits on, the positioning context of its sliding
 /// indicator (`src/lib/sliding-indicator/sliding-indicator.scss`). Reads

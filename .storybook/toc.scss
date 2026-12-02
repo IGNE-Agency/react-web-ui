@@ -1,4 +1,4 @@
-@use "../src/style/focus.scss" as focus;
+@use "../src/style/public/focus.scss" as focus;
 @use "../src/style/state-layer.scss" as state;
 
 $content: ":scope.sbdocs-content";

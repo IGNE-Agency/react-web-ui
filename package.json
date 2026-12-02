@@ -241,6 +241,7 @@
 			"types": "./dist/components/radio-group-field/index.d.ts",
 			"default": "./dist/components/radio-group-field/index.js"
 		},
+		"./scss/*": "./dist/scss/*.scss",
 		"./search-field": {
 			"types": "./dist/components/search-field/index.d.ts",
 			"default": "./dist/components/search-field/index.js"

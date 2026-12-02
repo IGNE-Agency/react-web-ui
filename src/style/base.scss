@@ -1,6 +1,6 @@
 @use "sass:meta";
 @use "./layers.scss";
-@use "./focus.scss" as focus;
+@use "./public/focus.scss" as focus;
 
 @layer kit.reset {
 	@include meta.load-css("the-new-css-reset/css/reset.css");

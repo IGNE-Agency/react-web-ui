@@ -13,13 +13,16 @@
  * - an emitted stylesheet does not open with the cascade layer order, or has
  *   a rule outside the kit's layers
  * - a packed file or source map points at a file the package leaves out
+ * - a mixin in `src/style/public/` is not packed under `dist/scss/`, or a
+ *   packed one does not compile on its own
  * - a packed stylesheet or module uses a custom property that is not
  *   `--kit-*`, `--_kit-*`, `--sys-*`, `--ref-*` or one base-ui or react-aria
  *   publishes
  * - the consumer fixture (`tools/fixtures/consumer/`) fails to typecheck or
  *   build against the packed kit, one of its entries brings other kit
- *   stylesheets than the ones it lists, or a package it should load lazily,
- *   such as a zxcvbn language, lacks a chunk of its own or loads up front
+ *   stylesheets than the ones it lists, a package it should load lazily,
+ *   such as a zxcvbn language, lacks a chunk of its own or loads up front, or
+ *   its built CSS lacks a declaration it lists, such as one a kit mixin emits
  * - importing a subpath brings other kit stylesheets than the ones
  *   `tools/fixtures/consumer/stylesheets.json` lists for it, in a build or in
  *   the dev server's pre-bundle
@@ -38,6 +41,7 @@ import {
 	rmSync,
 } from "node:fs";
 import { dirname, join, posix } from "node:path";
+import { compile } from "sass-embedded";
 
 type Exports = Readonly<Record<string, unknown>>;
 
@@ -304,6 +308,32 @@ const unlayered = packedFiles
 		);
 	});
 
+const publicMixins = readdirSync(
+	join(root, "src", "style", "public"),
+);
+
+const brokenMixins = [
+	...publicMixins.flatMap(file =>
+		packedFiles.includes(`dist/scss/${file}`)
+			? []
+			: [
+					`src/style/public/${file} is not packed as dist/scss/${file}`,
+				],
+	),
+	...packedFiles
+		.filter(path => path.startsWith("dist/scss/"))
+		.flatMap(path => {
+			try {
+				compile(join(root, path));
+				return [];
+			} catch (error) {
+				return [
+					`${path} does not compile on its own: ${String(error)}`,
+				];
+			}
+		}),
+];
+
 const CUSTOM_PROPERTY =
 	/(?<![\w-])--_?[a-zA-Z][\w-]*[a-zA-Z0-9]/g;
 
@@ -460,13 +490,15 @@ const sheetProblems = (
 
 /**
  * Each fixture entry (`src/<entry>.tsx`), exactly the kit stylesheets its
- * build contains, and the packages that must each arrive in a chunk of their
- * own, loaded only through a dynamic import.
+ * build contains, the packages that must each arrive in a chunk of their own,
+ * loaded only through a dynamic import, and declarations its built CSS must
+ * contain.
  */
 const fixtureEntries: readonly Readonly<{
 	entry: string;
 	sheets: readonly string[];
 	lazy?: readonly string[];
+	css?: readonly string[];
 }>[] = [
 	{
 		entry: "button",
@@ -499,6 +531,14 @@ const fixtureEntries: readonly Readonly<{
 			"@zxcvbn-ts/language-common",
 			"@zxcvbn-ts/language-en",
 			"@zxcvbn-ts/language-nl-be",
+		],
+	},
+	{
+		entry: "scss",
+		sheets: [],
+		css: [
+			"clip-path: inset(50%)",
+			"outline-width: var(--sys-focus-ring-width)",
 		],
 	},
 ];
@@ -868,7 +908,7 @@ const checkConsumer = (): readonly string[] => {
 			? []
 			: [`fixture typecheck:\n${typecheck.output}`]),
 		...fixtureEntries.flatMap(
-			({ entry, sheets, lazy = [] }) => {
+			({ entry, sheets, lazy = [], css = [] }) => {
 				const build = run(
 					[
 						"bun",
@@ -892,7 +932,17 @@ const checkConsumer = (): readonly string[] => {
 					`importing ${entry}`,
 					sheets,
 					sheetsIn(fixtureCss(entry)),
-				).concat(eagerPackages(entry, lazy));
+				)
+					.concat(eagerPackages(entry, lazy))
+					.concat(
+						css.flatMap(declaration =>
+							fixtureCss(entry).includes(declaration)
+								? []
+								: [
+										`importing ${entry} built no CSS with ${declaration}`,
+									],
+						),
+					);
 			},
 		),
 		...checkSubpaths(),
@@ -975,15 +1025,16 @@ const sections: readonly Readonly<{
 			...unlayered,
 			...danglingMaps,
 			...unnamespaced,
+			...brokenMixins,
 		],
 		passed:
-			"no docs, Storybook, stories, MDX, SVGs or vendor folder, every stylesheet opens with the layer order and keeps its rules in the kit's layers, no source map points at a file the package leaves out, and every custom property is the kit's own (`--kit-*`, `--_kit-*`), a token (`--sys-*`, `--ref-*`) or one a headless library publishes.",
+			"no docs, Storybook, stories, MDX, SVGs or vendor folder, every stylesheet opens with the layer order and keeps its rules in the kit's layers, no source map points at a file the package leaves out, and every custom property is the kit's own (`--kit-*`, `--_kit-*`), a token (`--sys-*`, `--ref-*`) or one a headless library publishes. Every mixin in src/style/public/ is packed under scss/ and compiles on its own.",
 	},
 	{
 		title: "consumer fixture",
 		problems: checkConsumer(),
 		passed:
-			"typechecks and builds against the packed kit, every subpath brings only the stylesheets it lists, in a build and in the dev server, and each lazy package has a chunk of its own, loaded on demand.",
+			"typechecks and builds against the packed kit, every subpath brings only the stylesheets it lists, in a build and in the dev server, each lazy package has a chunk of its own, loaded on demand, and its own Sass builds with the kit's public mixins.",
 	},
 	{
 		title: "token plugin",

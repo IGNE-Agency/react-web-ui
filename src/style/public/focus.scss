@@ -6,7 +6,7 @@
 /// ring reads `--<name>-ring-color` and `--<name>-ring-offset` first.
 ///
 /// @example
-///   @use "../../style/focus.scss" as focus;
+///   @use "@igne-agency/react-web-ui/scss/focus" as focus;
 ///
 ///   .my-thing {
 ///       @include focus.ring-idle;
@@ -47,7 +47,7 @@
 /// The keyboard focus ring. Every focusable element needs this.
 ///
 /// @example
-///   @use "../../style/focus.scss" as focus;
+///   @use "@igne-agency/react-web-ui/scss/focus" as focus;
 ///
 ///   .my-button {
 ///       @include focus.ring;

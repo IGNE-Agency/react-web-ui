@@ -1,5 +1,5 @@
 @use "../../style/layers.scss";
-@use "../../style/focus.scss" as focus;
+@use "../../style/public/focus.scss" as focus;
 @use "../../style/form.scss" as form;
 @use "../../style/state-layer.scss" as state;
 @use "../../lib/sliding-indicator/sliding-indicator.scss" as

@@ -1,0 +1,11 @@
+@use "@igne-agency/react-web-ui/scss/focus" as focus;
+@use "@igne-agency/react-web-ui/scss/visually-hidden" as
+	a11y;
+
+.fixture-hidden {
+	@include a11y.visually-hidden;
+}
+
+.fixture-control {
+	@include focus.ring;
+}
