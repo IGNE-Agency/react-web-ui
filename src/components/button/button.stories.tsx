@@ -2,9 +2,15 @@ import DeleteIcon from "@material-design-icons/svg/outlined/delete.svg?react";
 import SaveIcon from "@material-design-icons/svg/outlined/save.svg?react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Icon } from "../icon/index.ts";
-import { expect, fn, userEvent } from "storybook/test";
+import { type ReactElement, useState } from "react";
+import {
+	expect,
+	fn,
+	userEvent,
+	waitFor,
+} from "storybook/test";
 import { mappedArg } from "../../lib/storybook/mapped-arg.ts";
-import { Button } from "./button.tsx";
+import { Button, type ButtonProps } from "./button.tsx";
 
 const LABEL = "Save invoice";
 const ICONS = {
@@ -152,6 +158,88 @@ export const Touch: Story = {
 			}),
 		});
 
+		await expect(args.onClick).toHaveBeenCalledOnce();
+	},
+};
+
+export const Busy: Story = {
+	args: {
+		variant: "primary",
+		icon: mappedArg(ICONS, "save"),
+		busy: true,
+	},
+	play: async ({ canvas }) => {
+		const button = canvas.getByRole("button", {
+			name: LABEL,
+		});
+
+		await expect(button).toHaveAttribute(
+			"aria-disabled",
+			"true",
+		);
+		await waitFor(() =>
+			expect(button).toHaveAttribute("aria-busy", "true"),
+		);
+	},
+};
+
+export const BusyRefusesInput: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { busy: true },
+	play: async ({ args, canvas }) => {
+		const button = canvas.getByRole("button", {
+			name: LABEL,
+		});
+
+		await userEvent.tab();
+		await expect(button).toHaveFocus();
+
+		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard(" ");
+		await userEvent.click(button);
+		await userEvent.pointer({
+			keys: "[TouchA]",
+			target: button,
+		});
+
+		await expect(args.onClick).not.toHaveBeenCalled();
+	},
+};
+
+const BusyOnPress = (args: ButtonProps): ReactElement => {
+	const [busy, setBusy] = useState(false);
+
+	return (
+		<Button
+			{...args}
+			busy={busy}
+			onClick={event => {
+				args.onClick?.(event);
+				setBusy(true);
+			}}
+		/>
+	);
+};
+
+export const BusyKeepsFocus: Story = {
+	tags: ["!dev", "!autodocs"],
+	render: BusyOnPress,
+	play: async ({ args, canvas }) => {
+		const button = canvas.getByRole("button", {
+			name: LABEL,
+		});
+
+		await userEvent.tab();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onClick).toHaveBeenCalledOnce();
+
+		await expect(button).toHaveFocus();
+		await expect(button).toHaveAttribute(
+			"aria-disabled",
+			"true",
+		);
+
+		await userEvent.keyboard("{Enter}");
 		await expect(args.onClick).toHaveBeenCalledOnce();
 	},
 };

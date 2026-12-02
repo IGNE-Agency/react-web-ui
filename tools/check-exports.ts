@@ -502,7 +502,7 @@ const fixtureEntries: readonly Readonly<{
 }>[] = [
 	{
 		entry: "button",
-		sheets: ["button/button"],
+		sheets: ["button/button", "spinner/spinner"],
 	},
 	{
 		entry: "spinner",
@@ -510,7 +510,7 @@ const fixtureEntries: readonly Readonly<{
 	},
 	{
 		entry: "root",
-		sheets: ["button/button"],
+		sheets: ["button/button", "spinner/spinner"],
 	},
 	{
 		entry: "forms",

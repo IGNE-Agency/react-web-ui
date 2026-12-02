@@ -8,6 +8,7 @@
 		"attachment-tile/attachment-tile",
 		"button/button",
 		"skeleton/skeleton",
+		"spinner/spinner",
 		"tooltip/tooltip"
 	],
 	"avatar": ["avatar/avatar"],
@@ -21,15 +22,21 @@
 	"banner": [
 		"banner/banner",
 		"button/button",
+		"spinner/spinner",
 		"tooltip/tooltip"
 	],
 	"breadcrumbs": [
 		"breadcrumbs/breadcrumbs",
 		"button/button",
 		"menu/menu",
+		"spinner/spinner",
 		"tooltip/tooltip"
 	],
-	"button": ["button/button", "tooltip/tooltip"],
+	"button": [
+		"button/button",
+		"spinner/spinner",
+		"tooltip/tooltip"
+	],
 	"checkbox-field": [
 		"checkbox-field/checkbox",
 		"error-text/error-text",
@@ -59,6 +66,7 @@
 		"composer/composer-editor",
 		"composer/mention-text",
 		"skeleton/skeleton",
+		"spinner/spinner",
 		"tooltip/tooltip"
 	],
 	"confirm-dialog": [
@@ -117,6 +125,7 @@
 	"empty-message": ["status-message/status-message"],
 	"error-boundary": [
 		"button/button",
+		"spinner/spinner",
 		"status-message/status-message",
 		"tooltip/tooltip"
 	],
@@ -218,6 +227,7 @@
 		"error-text/error-text",
 		"field/field",
 		"photo-field/photo-input",
+		"spinner/spinner",
 		"tooltip/tooltip"
 	],
 	"popover": ["popover/popover", "skeleton/skeleton"],
@@ -290,6 +300,7 @@
 	"time-zone-provider": [],
 	"toast": [
 		"button/button",
+		"spinner/spinner",
 		"toast/toast-provider",
 		"tooltip/tooltip"
 	],

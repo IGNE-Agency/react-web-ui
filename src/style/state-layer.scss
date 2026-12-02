@@ -32,11 +32,19 @@
 		}
 	}
 
-	&:hover:not(:disabled, [data-disabled])::after {
+	&:hover:not(
+			:disabled,
+			[data-disabled],
+			[aria-disabled="true"]
+		)::after {
 		opacity: var(--sys-state-hover);
 	}
 
-	&:active:not(:disabled, [data-disabled])::after {
+	&:active:not(
+			:disabled,
+			[data-disabled],
+			[aria-disabled="true"]
+		)::after {
 		opacity: var(--sys-state-pressed);
 	}
 }

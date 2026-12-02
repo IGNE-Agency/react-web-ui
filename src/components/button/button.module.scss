@@ -110,7 +110,7 @@
 
 	.button:disabled,
 	.button[data-disabled],
-	.button[aria-disabled="true"] {
+	.button[aria-disabled="true"]:not([data-busy]) {
 		background: var(
 			--kit-button-disabled-bg,
 			var(--_kit-button-disabled-bg)
