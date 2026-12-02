@@ -65,6 +65,7 @@ export * from "./components/time-zone-provider/index.ts";
 export * from "./components/toast/index.ts";
 export * from "./components/toggle-group-field/index.ts";
 export * from "./components/tooltip/index.ts";
+export * from "./components/url-field/index.ts";
 export * from "./lib/forms/index.ts";
 export * from "./lib/hooks/index.ts";
 export * from "./lib/storage.ts";

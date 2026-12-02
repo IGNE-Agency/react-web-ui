@@ -342,6 +342,10 @@
 		"./unsaved-changes/tanstack-router": {
 			"types": "./dist/lib/unsaved-changes/tanstack-router.d.ts",
 			"default": "./dist/lib/unsaved-changes/tanstack-router.js"
+		},
+		"./url-field": {
+			"types": "./dist/components/url-field/index.d.ts",
+			"default": "./dist/components/url-field/index.js"
 		}
 	},
 	"scripts": {

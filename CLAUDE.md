@@ -205,7 +205,7 @@ A form control family is named after its prefab and lives in `src/components/<co
 2. **The prefab**, `<Control>Field` (`TextField`, `SelectField`), which composes the primitive's parts with `Field`.
 3. **The connector**, `TSF<Control>Field`, which connects the prefab to TanStack Form. An app registers the connectors it uses through `createAppForm(fieldComponents, formComponents?)` from `./forms`: field connectors as field components, and form-level connectors that read several fields, such as `TSFFieldGroup`, as form components. It returns `useAppForm`, `withForm` and `withFieldGroup`; `./forms` also exports `useFieldContext` and `useFormContext`. Stories and tests use the full registry in `src/lib/storybook/app-form.tsx`.
 
-Presets (`EmailField`, `PhoneField`, `SearchField`, `PasswordField`) get a prefab and a connector only, and reuse another control's primitive.
+Presets (`EmailField`, `PhoneField`, `SearchField`, `PasswordField`, `UrlField`) get a prefab and a connector only, and reuse another control's primitive.
 
 Each tier takes the field's props it does not get from elsewhere:
 

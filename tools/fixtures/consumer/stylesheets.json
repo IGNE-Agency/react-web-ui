@@ -311,5 +311,13 @@
 		"confirm-dialog/confirm-dialog",
 		"spinner/spinner",
 		"tooltip/tooltip"
+	],
+	"url-field": [
+		"button/button",
+		"error-text/error-text",
+		"field/field",
+		"spinner/spinner",
+		"text-field/text-field",
+		"tooltip/tooltip"
 	]
 }
