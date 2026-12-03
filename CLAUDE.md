@@ -203,7 +203,7 @@ A form control family is named after its prefab and lives in `src/components/<co
 
 1. **The primitive**, a compound exported as `<Primitive>` (`TextInput`, `Select`, `Checkbox`). Text-like primitives are named `*Input`; `Textarea` is not one but a control part placed in `TextInput.Group`, so `TextareaField`'s primitive is `TextInput`.
 2. **The prefab**, `<Control>Field` (`TextField`, `SelectField`), which composes the primitive's parts with `Field`.
-3. **The connector**, `TSF<Control>Field`, which connects the prefab to TanStack Form. An app registers the connectors it uses through `createAppForm(fieldComponents, formComponents?)` from `./forms`: field connectors as field components, and form-level connectors that read several fields, such as `TSFFieldGroup`, as form components. It returns `useAppForm`, `withForm` and `withFieldGroup`; `./forms` also exports `useFieldContext` and `useFormContext`. Stories and tests use the full registry in `src/lib/storybook/app-form.tsx`.
+3. **The connector**, `TSF<Control>Field`, which connects the prefab to TanStack Form. An app registers the connectors it uses through `createAppForm(fieldComponents, formComponents?, defaults?)` from `./forms`: field connectors as field components, and form-level connectors that read several fields, such as `TSFFieldGroup`, as form components. It returns `useAppForm`, `withForm` and `withFieldGroup`; `./forms` also exports `useFieldContext` and `useFormContext`. Stories and tests use the full registry in `src/lib/storybook/app-form.tsx`.
 
 Presets (`EmailField`, `PhoneField`, `SearchField`, `PasswordField`, `UrlField`) get a prefab and a connector only, and reuse another control's primitive.
 
@@ -222,7 +222,8 @@ Every primitive's `Root` keeps one contract, so a hand-composed field is wired l
 - `requiredness` left out shows neither mark. Nothing is inferred from a schema and there is no default.
 - `errors` is normalised by `normalizeFieldErrors` (strings, and anything with a string `message`, which covers Standard Schema issues). `Field.Error`, which renders `ErrorText` after the description, is the only live region for the field's validity; a control's other announcements (a copy's outcome, an options list's load state) never repeat an error.
 - Validators are the app's own, through Standard Schema. The kit ships none.
-- `Form.Root` renders `<form noValidate>` and disables its fields while busy. The form hook `createAppForm` builds focuses the first invalid control after a failed submit, for a form rendered in a `Form.Root` (`src/lib/forms/failed-submit.tsx`). `Form.Errors` shows form-level errors. `Form.Submit` shows its busy state through `useBusyPhase`.
+- `Form.Root` renders `<form noValidate>` and disables its fields while busy, without `inert`. A named form holds focus while it is locked, and puts it back afterwards. The form hook `createAppForm` builds focuses the first invalid control after a failed submit, for a form rendered in a `Form.Root` (`src/lib/forms/failed-submit.tsx`). `Form.Errors` shows form-level errors. `Form.Submit` shows its busy state at once.
+- `createAppForm` takes the app's defaults as its third argument, `validationLogic` and `leaveGuard`. Validation runs through `revalidateLogic()` unless the app or the form says otherwise.
 
 ---
 

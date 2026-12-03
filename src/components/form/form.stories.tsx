@@ -2,8 +2,9 @@ import MailIcon from "@material-design-icons/svg/outlined/mail.svg?react";
 import PhotoCameraIcon from "@material-design-icons/svg/outlined/photo_camera.svg?react";
 import SearchIcon from "@material-design-icons/svg/outlined/search.svg?react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { Button } from "../button/index.ts";
 import { Icon } from "../icon/index.ts";
-import { revalidateLogic } from "@tanstack/react-form";
 import {
 	expect,
 	fn,
@@ -78,7 +79,6 @@ type ExampleFormProps = Omit<
 const ExampleForm = (props: ExampleFormProps) => {
 	const form = useAppForm({
 		defaultValues: EMPTY,
-		validationLogic: revalidateLogic(),
 		validators: {
 			onDynamic: SCHEMA,
 			onSubmitAsync: ({ value }) =>
@@ -254,7 +254,6 @@ const choicesSubmitted = fn<
 const ChoiceForm = (props: ExampleFormProps) => {
 	const form = useAppForm({
 		defaultValues: NO_CHOICES,
-		validationLogic: revalidateLogic(),
 		validators: { onDynamic: CHOICE_SCHEMA },
 		onSubmit: ({ value }) => {
 			choicesSubmitted(value);
@@ -358,7 +357,7 @@ const meta = {
 			{
 				page: "Foundation/Motion",
 				section:
-					"A wait announces itself late, and then stays a moment",
+					"Every wait has an indicator, and that indicator keeps changing",
 			},
 			{ component: "components/field" },
 			{ component: "components/error-text" },
@@ -433,9 +432,10 @@ export const Busy: Story = {
 			textbox(canvas, NAME_LABEL),
 		).toBeDisabled();
 		await expect(submitButton(canvas)).toBeDisabled();
-		await expect(
-			canvasElement.querySelector("fieldset"),
-		).toHaveAttribute("inert");
+		const fieldset =
+			canvasElement.querySelector("fieldset");
+		await expect(fieldset).toBeDisabled();
+		await expect(fieldset).not.toHaveAttribute("inert");
 	},
 };
 
@@ -604,6 +604,427 @@ export const Submitted: Story = {
 		await expect(
 			canvas.queryByRole("alert"),
 		).not.toBeInTheDocument();
+	},
+};
+
+const FORM_NAME = "Invoice";
+const OUTSIDE_LABEL = "Elsewhere";
+const LOOKUP_LABEL = "Look up";
+const DRAFT_LABEL = "Save draft";
+
+type FocusSample = Readonly<{
+	locked: boolean;
+	active: Element | null;
+	submitBusy: boolean;
+	announced: boolean;
+	spinner: boolean;
+}>;
+
+const formOf = (canvasElement: HTMLElement) => {
+	const form = canvasElement.querySelector("form");
+	if (form === null) {
+		throw new Error("The story renders no form.");
+	}
+	return form;
+};
+
+const watchForm = (form: HTMLFormElement) => {
+	const samples: FocusSample[] = [];
+	const sample = () => {
+		const submit = form.querySelector(
+			'button[type="submit"]',
+		);
+		samples.push({
+			locked:
+				form.querySelector("fieldset")?.disabled ?? false,
+			active: document.activeElement,
+			submitBusy:
+				submit?.getAttribute("aria-busy") === "true",
+			announced:
+				form.querySelector(':scope > [role="status"]')
+					?.textContent === BUSY_LABEL,
+			spinner:
+				(submit?.querySelector("svg") ?? null) !== null,
+		});
+	};
+	const observer = new MutationObserver(sample);
+	observer.observe(form, {
+		attributes: true,
+		childList: true,
+		subtree: true,
+		characterData: true,
+	});
+	let frame = 0;
+	const tick = () => {
+		sample();
+		frame = requestAnimationFrame(tick);
+	};
+	frame = requestAnimationFrame(tick);
+	return () => {
+		observer.disconnect();
+		cancelAnimationFrame(frame);
+		return samples;
+	};
+};
+
+const expectParked = async (
+	samples: readonly FocusSample[],
+	form: HTMLFormElement,
+) => {
+	const locked = samples.filter(sample => sample.locked);
+	await expect(locked.length).toBeGreaterThan(0);
+	await expect(
+		new Set(locked.map(sample => sample.active)),
+	).toEqual(new Set([form]));
+	await expect(
+		samples.some(
+			sample =>
+				sample.active === document.body ||
+				sample.active === null,
+		),
+	).toBe(false);
+};
+
+const fillValid = async (canvas: Canvas) => {
+	await fieldsLoaded(canvas);
+	await userEvent.type(
+		textbox(canvas, EMAIL_LABEL),
+		"jan@example.com",
+	);
+	await userEvent.type(textbox(canvas, NAME_LABEL), "Jan");
+};
+
+const unlocked = async (form: HTMLFormElement) =>
+	waitFor(() =>
+		expect(form.querySelector("fieldset")).toBeEnabled(),
+	);
+
+export const ParkEnterInField: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { "aria-label": FORM_NAME },
+	play: async ({ canvas, canvasElement }) => {
+		const form = formOf(canvasElement);
+		await fillValid(canvas);
+		const name = textbox(canvas, NAME_LABEL);
+		await expect(name).toHaveFocus();
+		const stop = watchForm(form);
+
+		await userEvent.keyboard("{Enter}");
+
+		await waitFor(() =>
+			expect(submitted).toHaveBeenCalled(),
+		);
+		await unlocked(form);
+		await expect(name).toHaveFocus();
+		await expectParked(stop(), form);
+		await expect(form).not.toHaveAttribute("tabindex");
+	},
+};
+
+export const ParkSubmitClick: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { "aria-label": FORM_NAME },
+	play: async ({ canvas, canvasElement }) => {
+		const form = formOf(canvasElement);
+		await fillValid(canvas);
+		const stop = watchForm(form);
+
+		await userEvent.click(submitButton(canvas));
+
+		await waitFor(() =>
+			expect(submitted).toHaveBeenCalled(),
+		);
+		await unlocked(form);
+		await expect(submitButton(canvas)).toHaveFocus();
+		await expectParked(stop(), form);
+	},
+};
+
+export const SubmitShowsWaitAtOnce: Story = {
+	tags: ["!dev", "!autodocs"],
+	play: async ({ canvas, canvasElement }) => {
+		const form = formOf(canvasElement);
+		await fillValid(canvas);
+		const stop = watchForm(form);
+
+		await userEvent.click(submitButton(canvas));
+
+		await waitFor(() =>
+			expect(submitted).toHaveBeenCalled(),
+		);
+		await unlocked(form);
+		const samples = stop();
+		const first = samples.find(sample => sample.locked);
+		await expect({
+			submitBusy: first?.submitBusy,
+			announced: first?.announced,
+			spinner: first?.spinner,
+		}).toEqual({
+			submitBusy: true,
+			announced: true,
+			spinner: true,
+		});
+		await expect(submitButton(canvas)).not.toHaveAttribute(
+			"aria-busy",
+		);
+		await expect(formStatus(canvas)).toBeEmptyDOMElement();
+	},
+};
+
+export const FailedSubmitSkipsOrigin: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { "aria-label": FORM_NAME },
+	play: async ({ canvas, canvasElement }) => {
+		const form = formOf(canvasElement);
+		await fieldsLoaded(canvas);
+		const name = textbox(canvas, NAME_LABEL);
+		await userEvent.type(name, "Jan");
+		const focused: EventTarget[] = [];
+		const record = (event: FocusEvent) => {
+			if (event.target !== null) {
+				focused.push(event.target);
+			}
+		};
+		form.addEventListener("focusin", record);
+
+		await userEvent.keyboard("{Enter}");
+
+		await expectEmailFocused(canvas);
+		form.removeEventListener("focusin", record);
+		await expect(focused).not.toContain(name);
+	},
+};
+
+const OutsideForm = (props: ExampleFormProps) => (
+	<>
+		<ExampleForm {...props} />
+		<button type="button">{OUTSIDE_LABEL}</button>
+	</>
+);
+
+export const FocusMovedAwayStays: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { "aria-label": FORM_NAME },
+	render: OutsideForm,
+	play: async ({ canvas, canvasElement }) => {
+		const form = formOf(canvasElement);
+		await fillValid(canvas);
+
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() => expect(form).toHaveFocus());
+		const outside = canvas.getByRole("button", {
+			name: OUTSIDE_LABEL,
+		});
+		await userEvent.click(outside);
+
+		await waitFor(() =>
+			expect(submitted).toHaveBeenCalled(),
+		);
+		await unlocked(form);
+		await expect(outside).toHaveFocus();
+	},
+};
+
+export const UnnamedRestoresOrigin: Story = {
+	tags: ["!dev", "!autodocs"],
+	play: async ({ canvas, canvasElement }) => {
+		const form = formOf(canvasElement);
+		await fillValid(canvas);
+		const name = textbox(canvas, NAME_LABEL);
+
+		await userEvent.keyboard("{Enter}");
+		await waitFor(() =>
+			expect(form.querySelector("fieldset")).toBeDisabled(),
+		);
+		await expect(form).not.toHaveFocus();
+
+		await waitFor(() =>
+			expect(submitted).toHaveBeenCalled(),
+		);
+		await unlocked(form);
+		await expect(name).toHaveFocus();
+		await expect(form).not.toHaveAttribute("tabindex");
+	},
+};
+
+const draftSaved = fn().mockName("draftSaved");
+
+const LookupForm = (props: ExampleFormProps) => {
+	const [busy, setBusy] = useState(false);
+	const form = useAppForm({
+		defaultValues: { name: "" },
+		onSubmit: async () => {
+			await new Promise(resolve => {
+				setTimeout(resolve, SUBMIT_DELAY_MS);
+			});
+			draftSaved();
+		},
+	});
+
+	return (
+		<Form.Root
+			form={form}
+			className={style.form}
+			{...props}
+			busy={busy}>
+			<form.AppField name="name">
+				{field => (
+					<field.TextField
+						label={NAME_LABEL}
+						requiredness="optional"
+					/>
+				)}
+			</form.AppField>
+			<Button
+				onClick={() => {
+					setBusy(true);
+					setTimeout(() => {
+						setBusy(false);
+					}, SUBMIT_DELAY_MS);
+				}}>
+				{LOOKUP_LABEL}
+			</Button>
+			<Button
+				onClick={() => {
+					void form.handleSubmit();
+				}}>
+				{DRAFT_LABEL}
+			</Button>
+			<Form.Submit busyLabel={BUSY_LABEL}>
+				{SUBMIT_LABEL}
+			</Form.Submit>
+		</Form.Root>
+	);
+};
+
+export const ParkBusyFlip: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { "aria-label": FORM_NAME },
+	render: LookupForm,
+	play: async ({ canvas, canvasElement }) => {
+		const form = formOf(canvasElement);
+		const lookup = canvas.getByRole("button", {
+			name: LOOKUP_LABEL,
+		});
+		lookup.focus();
+		const stop = watchForm(form);
+
+		await userEvent.click(lookup);
+		await waitFor(() => expect(lookup).toBeDisabled());
+		await expect(lookup).toHaveAttribute("data-disabled");
+
+		await unlocked(form);
+		await expect(lookup).toHaveFocus();
+		await expect(lookup).not.toHaveAttribute(
+			"data-disabled",
+		);
+		await expectParked(stop(), form);
+	},
+};
+
+export const ParkProgrammaticSubmit: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { "aria-label": FORM_NAME },
+	render: LookupForm,
+	play: async ({ canvas, canvasElement }) => {
+		const form = formOf(canvasElement);
+		const draft = canvas.getByRole("button", {
+			name: DRAFT_LABEL,
+		});
+		draft.focus();
+		const stop = watchForm(form);
+
+		await userEvent.click(draft);
+
+		await waitFor(() =>
+			expect(draftSaved).toHaveBeenCalled(),
+		);
+		await unlocked(form);
+		await expect(draft).toHaveFocus();
+		await expectParked(stop(), form);
+	},
+};
+
+const SEND_LABEL = "Send";
+
+const VanishingForm = (props: ExampleFormProps) => {
+	const [sent, setSent] = useState(false);
+	const form = useAppForm({
+		defaultValues: {},
+		onSubmit: async () => {
+			await new Promise(resolve => {
+				setTimeout(resolve, SUBMIT_DELAY_MS);
+			});
+			setSent(true);
+		},
+	});
+
+	return (
+		<>
+			<Form.Root
+				form={form}
+				className={style.form}
+				{...props}>
+				{sent ? null : (
+					<Button
+						onClick={() => {
+							void form.handleSubmit();
+						}}>
+						{SEND_LABEL}
+					</Button>
+				)}
+			</Form.Root>
+			<button type="button">{OUTSIDE_LABEL}</button>
+		</>
+	);
+};
+
+export const RestoresToForm: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { "aria-label": FORM_NAME },
+	render: VanishingForm,
+	play: async ({ canvas, canvasElement }) => {
+		const form = formOf(canvasElement);
+		const send = canvas.getByRole("button", {
+			name: SEND_LABEL,
+		});
+		send.focus();
+
+		await userEvent.click(send);
+
+		await roleGone("button", { name: SEND_LABEL });
+		await waitFor(() => expect(form).toHaveFocus());
+		await new Promise(requestAnimationFrame);
+		await expect(form).toHaveFocus();
+		await expect(form).toHaveAttribute("tabindex", "-1");
+
+		await userEvent.click(
+			canvas.getByRole("button", { name: OUTSIDE_LABEL }),
+		);
+
+		await expect(form).not.toHaveAttribute("tabindex");
+	},
+};
+
+export const ButtonFollowsForm: Story = {
+	tags: ["!dev", "!autodocs"],
+	render: LookupForm,
+	play: async ({ canvas }) => {
+		const lookup = canvas.getByRole("button", {
+			name: LOOKUP_LABEL,
+		});
+		await expect(lookup).toBeEnabled();
+
+		await userEvent.click(
+			canvas.getByRole("button", { name: DRAFT_LABEL }),
+		);
+
+		await waitFor(() => expect(lookup).toBeDisabled());
+		await expect(lookup).toHaveAttribute("data-disabled");
+		await waitFor(() =>
+			expect(draftSaved).toHaveBeenCalled(),
+		);
+		await waitFor(() => expect(lookup).toBeEnabled());
 	},
 };
 
@@ -824,7 +1245,6 @@ const submittedFilesAndDates = fn<
 const FilesAndDatesForm = (props: ExampleFormProps) => {
 	const form = useAppForm({
 		defaultValues: NO_FILES_AND_DATES,
-		validationLogic: revalidateLogic(),
 		validators: { onDynamic: FILES_AND_DATES_SCHEMA },
 		onSubmit: ({ value }) => submittedFilesAndDates(value),
 	});

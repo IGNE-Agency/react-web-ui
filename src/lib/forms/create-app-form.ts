@@ -1,5 +1,11 @@
-import { createFormHook } from "@tanstack/react-form";
+import {
+	createFormHook,
+	revalidateLogic,
+	type ValidationLogicFn,
+} from "@tanstack/react-form";
 import type { ReactNode } from "react";
+import type { LeaveGuardPolicy } from "../unsaved-changes/policy.ts";
+import { recordAppLeaveGuard } from "./app-defaults.ts";
 import { fieldContext, formContext } from "./context.tsx";
 import { focusFirstInvalidField } from "./failed-submit.tsx";
 
@@ -38,7 +44,21 @@ export type AppForm<
 	>
 >;
 
-/** `createAppForm`, with or without form components. */
+/**
+ * What every form an app's form hook makes starts from, unless the form or its
+ * `Form.Root` says otherwise.
+ *
+ * @example
+ * const defaults: AppFormDefaults = { leaveGuard: never };
+ */
+export type AppFormDefaults = Readonly<{
+	/** When a form's validators run. Defaults to `revalidateLogic()`. */
+	validationLogic?: ValidationLogicFn;
+	/** When a form reports unsaved changes to the page's leave guards. Defaults to `whenDirty`. */
+	leaveGuard?: LeaveGuardPolicy;
+}>;
+
+/** `createAppForm`, with or without form components and app-wide defaults. */
 export type CreateAppForm = {
 	<TFields extends AppFieldComponents>(
 		fieldComponents: TFields,
@@ -50,16 +70,26 @@ export type CreateAppForm = {
 		fieldComponents: TFields,
 		formComponents: TForms,
 	): AppForm<TFields, TForms>;
+	<
+		TFields extends AppFieldComponents,
+		TForms extends AppFormComponents,
+	>(
+		fieldComponents: TFields,
+		formComponents: TForms,
+		defaults: AppFormDefaults,
+	): AppForm<TFields, TForms>;
 };
 
 const noFormComponents: NoFormComponents = {};
 
+const noDefaults: AppFormDefaults = {};
+
 /**
- * A form hook over the given connectors, whose failed submit focuses the first
- * invalid control of the `Form.Root` the form renders in.
+ * A form hook over the given connectors and defaults, whose failed submit
+ * focuses the first invalid control of the `Form.Root` the form renders in.
  *
  * @example
- * const { useAppForm } = buildAppForm({ TextField: TSFTextField }, {});
+ * const { useAppForm } = buildAppForm({ TextField: TSFTextField }, {}, {});
  */
 const buildAppForm = <
 	TFields extends AppFieldComponents,
@@ -67,6 +97,7 @@ const buildAppForm = <
 >(
 	fieldComponents: TFields,
 	formComponents: TForms,
+	defaults: AppFormDefaults,
 ): AppForm<TFields, TForms> => {
 	const hook = createFormHook<TFields, TForms>({
 		fieldContext,
@@ -74,15 +105,22 @@ const buildAppForm = <
 		fieldComponents,
 		formComponents,
 	});
+	const validationLogic =
+		defaults.validationLogic ?? revalidateLogic();
 	return {
-		useAppForm: options =>
-			hook.useAppForm({
+		useAppForm: options => {
+			const form = hook.useAppForm({
 				...options,
+				validationLogic:
+					options.validationLogic ?? validationLogic,
 				onSubmitInvalid: props => {
 					options.onSubmitInvalid?.(props);
 					focusFirstInvalidField(props.formApi);
 				},
-			}),
+			});
+			recordAppLeaveGuard(form, defaults.leaveGuard);
+			return form;
+		},
 		withForm: hook.withForm,
 		withFieldGroup: hook.withFieldGroup,
 	};
@@ -92,12 +130,15 @@ const buildAppForm = <
  * The app's form hook, with only the connectors it registers. A form reaches each
  * field connector through `form.AppField` under its key, and each form component,
  * such as `TSFFieldGroup`, as `form.<key>`. A failed submit focuses the first
- * invalid control of the `Form.Root` the form renders in.
+ * invalid control of the `Form.Root` the form renders in. `defaults` sets the
+ * app's `validationLogic` and `leaveGuard`; a form's own options and its
+ * `Form.Root` override them.
  *
  * @example
  * export const { useAppForm, withForm, withFieldGroup } = createAppForm(
  * 	{ TextField: TSFTextField, SelectField: TSFSelectField },
  * 	{ FieldGroup: TSFFieldGroup },
+ * 	{ leaveGuard: never },
  * );
  */
 export const createAppForm: CreateAppForm = <
@@ -106,7 +147,16 @@ export const createAppForm: CreateAppForm = <
 >(
 	fieldComponents: TFields,
 	formComponents?: TForms,
+	defaults: AppFormDefaults = noDefaults,
 ) =>
 	formComponents === undefined
-		? buildAppForm(fieldComponents, noFormComponents)
-		: buildAppForm(fieldComponents, formComponents);
+		? buildAppForm(
+				fieldComponents,
+				noFormComponents,
+				defaults,
+			)
+		: buildAppForm(
+				fieldComponents,
+				formComponents,
+				defaults,
+			);

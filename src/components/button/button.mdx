@@ -341,7 +341,7 @@ Disabled is the disabled role's pale fill with its faint ink, and [a not-allowed
 
 A button whose handler awaits carries a moving indicator until it settles, per [every wait has an indicator, and that indicator keeps changing](?path=/docs/design-system-foundation-motion--docs#every-wait-has-an-indicator-and-that-indicator-keeps-changing). Disabling it is not that indicator, and neither is swapping its label to a present participle: both are static, so a slow request and a click that never registered look the same, and the user clicks again or gives up. The exception is a button whose [wait is already drawn somewhere the user is looking](?path=/docs/design-system-patterns--docs#a-wait-is-drawn-in-the-region-that-waits) — a row that goes stale, a placeholder that replaces the view it submitted from.
 
-`busy` does all of it. The button refuses clicks but keeps focus and its own colours, so the wait stays tied to what was pressed. After 150 ms it shows a spinner in place of its icon and is `aria-busy`, and it holds that at least 200 ms. A disabled button would drop focus to the page and grey out as if the action were unavailable.
+`busy` does all of it. The button refuses clicks but keeps focus and its own colours, so the wait stays tied to what was pressed. After 150 ms it shows a spinner in place of its icon and is `aria-busy`, and it holds that at least 200 ms. A disabled button would drop focus to the page and grey out as if the action were unavailable. A form's submit button is the exception: the whole form is unavailable while it submits, and [the form holds focus and gives it back](?path=/docs/components-form--docs#a-busy-form-holds-still).
 
 <DoDont>
 <Example

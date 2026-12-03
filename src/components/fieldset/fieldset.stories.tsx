@@ -1,8 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-	revalidateLogic,
-	useStore,
-} from "@tanstack/react-form";
+import { useStore } from "@tanstack/react-form";
 import { type ReactElement, useState } from "react";
 import {
 	expect,
@@ -117,7 +114,6 @@ const AddressForm = ({
 	const schema = terse ? TERSE_SCHEMA : SCHEMA;
 	const form = useAppForm({
 		defaultValues: start,
-		validationLogic: revalidateLogic(),
 		validators: {
 			onMount: checkedOnMount ? schema : undefined,
 			onDynamic: schema,
@@ -400,13 +396,18 @@ export const Busy: Story = {
 	render: args => (
 		<AddressForm group={args} start={VALID} busy />
 	),
-	play: async ({ canvas }) => {
+	play: async ({ canvas, canvasElement }) => {
 		await expect(
 			textbox(canvas, POSTAL_CODE_LABEL),
 		).toBeDisabled();
 		await expect(
 			textbox(canvas, HOUSE_NUMBER_LABEL),
 		).toBeDisabled();
+		const fields = canvasElement.querySelector(
+			"form > fieldset",
+		);
+		await expect(fields).toBeDisabled();
+		await expect(fields).not.toHaveAttribute("inert");
 	},
 };
 
@@ -440,7 +441,6 @@ const CustomLayoutForm = ({
 }: FieldGroupProps): ReactElement => {
 	const form = useAppForm({
 		defaultValues: EMPTY,
-		validationLogic: revalidateLogic(),
 		validators: { onDynamic: SCHEMA },
 	});
 	const members = useStore(form.store, state =>

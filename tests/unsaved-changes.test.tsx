@@ -13,6 +13,7 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { CopyProvider } from "../src/components/copy-provider/index.ts";
 import { Form } from "../src/components/form/index.ts";
+import { createAppForm } from "../src/lib/forms/index.ts";
 import { useAppForm } from "../src/lib/storybook/app-form.tsx";
 import {
 	type LeaveGuardPolicy,
@@ -71,6 +72,41 @@ const NameForm = ({
 				{RESET_LABEL}
 			</button>
 		</Form.Root>
+	);
+};
+
+const { useAppForm: useUnguardedAppForm } = createAppForm(
+	{},
+	{},
+	{ leaveGuard: never },
+);
+
+const UnguardedAppPage = ({
+	leaveGuard,
+}: Readonly<{
+	leaveGuard?: LeaveGuardPolicy;
+}>): ReactNode => {
+	const form = useUnguardedAppForm({
+		defaultValues: { name: "" },
+	});
+
+	return (
+		<>
+			<Form.Root form={form} leaveGuard={leaveGuard}>
+				<form.Field name="name">
+					{field => (
+						<input
+							aria-label={NAME_LABEL}
+							value={field.state.value}
+							onChange={event =>
+								field.handleChange(event.target.value)
+							}
+						/>
+					)}
+				</form.Field>
+			</Form.Root>
+			<Unsaved />
+		</>
 	);
 };
 
@@ -264,6 +300,33 @@ describe("Form.Root", () => {
 
 		await expect
 			.element(page.getByText(SAVED))
+			.toBeVisible();
+	});
+
+	test("follows the app's leaveGuard default from createAppForm", async () => {
+		await render(<UnguardedAppPage />);
+
+		await nameInput().fill("Ada");
+
+		await expect.element(nameInput()).toHaveValue("Ada");
+		await expect
+			.element(page.getByText(SAVED))
+			.toBeVisible();
+		expect(unloadHeld()).toBe(false);
+	});
+
+	test("lets its own leaveGuard override the app's default", async () => {
+		await render(
+			<UnguardedAppPage leaveGuard={whenDirty} />,
+		);
+		await expect
+			.element(page.getByText(SAVED))
+			.toBeVisible();
+
+		await nameInput().fill("Ada");
+
+		await expect
+			.element(page.getByText(UNSAVED))
 			.toBeVisible();
 	});
 

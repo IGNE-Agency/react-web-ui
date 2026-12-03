@@ -316,7 +316,7 @@ Every control takes a visible label; where the layout genuinely cannot carry one
 
 <Details title="A counter and a pending state do not announce per keystroke">
 
-A character counter is `aria-live="off"`, and the limit it counts against is in the field's description. A field's pending inlay mounts only once the wait has outlasted the delay, and is decoration. At that moment the field frame's own polite `role="status"` region, always mounted and empty otherwise, says the `CopyProvider`'s `field.checking` (a photo field's upload says `photo.uploading`), and it empties when the wait ends: a quick check says nothing, a long one is said once. `aria-busy` alone is not a status message. Only the field's own `pending` fills it: a select's or combobox's options load is said by its popup, and a form's wait by `Form.Submit`. `useBusyPhase` is the one timing, shared by the stale treatment, the pending inlay, the field's status and the submit button that announces a form's wait. Explained in [Speaking at the right moment](#speaking-at-the-right-moment).
+A character counter is `aria-live="off"`, and the limit it counts against is in the field's description. A field's pending inlay mounts only once the wait has outlasted the delay, and is decoration. At that moment the field frame's own polite `role="status"` region, always mounted and empty otherwise, says the `CopyProvider`'s `field.checking` (a photo field's upload says `photo.uploading`), and it empties when the wait ends: a quick check says nothing, a long one is said once. `aria-busy` alone is not a status message. Only the field's own `pending` fills it: a select's or combobox's options load is said by its popup, and a form's wait by `Form.Submit`, at once, since a submit answers a press. `useBusyPhase` is the one timing for every other wait, shared by the stale treatment, the pending inlay and the field's status. Explained in [Speaking at the right moment](#speaking-at-the-right-moment).
 
 <DoDont>
 <Example kind="do" caption="The counter exists for the eye, so it is never announced.">
@@ -392,7 +392,7 @@ Content waiting on a refresh, and [a placeholder row standing in for a row that 
 <Example kind="dont" caption="Every control in the region now claims to be unavailable.">
 
 ```tsx
-<fieldset disabled={busy}>{children}</fieldset>
+<fieldset disabled={refreshing}>{children}</fieldset>
 ```
 
 </Example>

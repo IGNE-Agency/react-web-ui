@@ -4,6 +4,7 @@ import type {
 	ReactElement,
 	ReactNode,
 } from "react";
+import { useFormDisabled } from "../form/form-context.ts";
 import { Spinner } from "../spinner/spinner.tsx";
 import { Tooltip } from "../tooltip/tooltip.tsx";
 import { buttonAttributes } from "./button-attributes.ts";
@@ -79,10 +80,13 @@ export const Button = ({
 	children,
 	render,
 	onClick,
+	disabled: ownDisabled = false,
 	"aria-disabled": ariaDisabled,
 	"aria-busy": ariaBusy,
 	...nativeProps
 }: ButtonProps): ReactNode => {
+	const formDisabled = useFormDisabled();
+	const disabled = ownDisabled || formDisabled;
 	const { shown, attributes } = useButtonBusy({
 		busy,
 		onClick,
@@ -100,6 +104,8 @@ export const Button = ({
 				tone,
 				className,
 			})}
+			disabled={disabled}
+			data-disabled={disabled || undefined}
 			{...nativeProps}
 			{...attributes}>
 			{shown ? <Spinner size={1} /> : icon}
@@ -133,10 +139,13 @@ export const IconButton = ({
 	children,
 	render,
 	onClick,
+	disabled: ownDisabled = false,
 	"aria-disabled": ariaDisabled,
 	"aria-busy": ariaBusy,
 	...nativeProps
 }: IconButtonProps): ReactNode => {
+	const formDisabled = useFormDisabled();
+	const disabled = ownDisabled || formDisabled;
 	const { shown, attributes } = useButtonBusy({
 		busy,
 		onClick,
@@ -157,6 +166,8 @@ export const IconButton = ({
 					className,
 				})}
 				data-icon-only={true}
+				disabled={disabled}
+				data-disabled={disabled || undefined}
 				{...nativeProps}
 				{...attributes}>
 				{shown ? <Spinner size={1} /> : children}
