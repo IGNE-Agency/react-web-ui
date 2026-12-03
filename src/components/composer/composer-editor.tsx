@@ -10,17 +10,8 @@ import {
 	$getRoot,
 	defineExtension,
 } from "lexical";
-import { useRender } from "@base-ui/react/use-render";
 import { clsx } from "clsx";
-import {
-	createContext,
-	type ReactElement,
-	type ReactNode,
-	useEffect,
-	useId,
-	useState,
-} from "react";
-import { useRequiredContext } from "../../lib/use-required-context.ts";
+import { type ReactNode, useState } from "react";
 import { useComposerContext } from "./composer.context.ts";
 import style from "./composer-editor.module.scss";
 import { EditorBehaviorPlugin } from "./editor-behavior.tsx";
@@ -55,14 +46,6 @@ const seedEditorState = (value: string) => (): void => {
 	root.append(paragraph);
 };
 
-type PlaceholderSlot = Readonly<{
-	id: string;
-	register: (mounted: boolean) => void;
-}>;
-
-const PlaceholderContext =
-	createContext<PlaceholderSlot | null>(null);
-
 export type ComposerEditorProps = Readonly<{
 	/** The editor's accessible name, such as "Comment". */
 	label: string;
@@ -91,8 +74,6 @@ export const ComposerEditor = ({
 		mentionsOpen,
 		mentionsActiveOptionId,
 	} = useComposerContext();
-	const placeholderId = useId();
-	const [described, setDescribed] = useState(false);
 
 	const [extension] = useState(() =>
 		defineExtension({
@@ -124,9 +105,6 @@ export const ComposerEditor = ({
 				<ContentEditable
 					className={style.content}
 					aria-label={label}
-					aria-describedby={
-						described ? placeholderId : undefined
-					}
 					aria-disabled={disabled || undefined}
 					{...(mentionsListboxId === null
 						? {
@@ -150,57 +128,8 @@ export const ComposerEditor = ({
 					}
 				/>
 				<EditorBehaviorPlugin />
-				<PlaceholderContext
-					value={{
-						id: placeholderId,
-						register: setDescribed,
-					}}>
-					{children}
-				</PlaceholderContext>
+				{children}
 			</div>
 		</LexicalExtensionComposer>
 	);
-};
-
-export type ComposerPlaceholderProps =
-	useRender.ComponentProps<"div">;
-
-/**
- * What the editor shows while the draft is empty, inside the `Editor`. It also
- * describes the editor.
- *
- * @example
- * <Composer.Editor label="Comment">
- * 	<Composer.Placeholder>Write a comment</Composer.Placeholder>
- * </Composer.Editor>
- */
-export const ComposerPlaceholder = ({
-	render,
-	className,
-	ref,
-	...props
-}: ComposerPlaceholderProps): ReactElement => {
-	const { value } = useComposerContext();
-	const { id, register } = useRequiredContext(
-		PlaceholderContext,
-		"Composer.Placeholder must be rendered within <Composer.Editor>.",
-	);
-
-	useEffect(() => {
-		register(true);
-		return () => register(false);
-	}, [register]);
-
-	return useRender({
-		defaultTagName: "div",
-		render,
-		ref,
-		props: {
-			"aria-hidden": true,
-			...props,
-			id,
-			hidden: value !== "",
-			className: clsx(style.placeholder, className),
-		},
-	});
 };

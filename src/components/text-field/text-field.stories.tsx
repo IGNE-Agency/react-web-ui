@@ -130,6 +130,10 @@ const meta = {
 		designSystem: [
 			{ page: "Patterns", section: "Where you type" },
 			{
+				page: "Principles/Accessibility",
+				section: "A field takes no placeholder",
+			},
+			{
 				page: "Principles/Interaction",
 				section:
 					"Everything you can reach with the keyboard shows the focus ring",
@@ -176,10 +180,6 @@ const textbox = (canvas: Canvas) =>
 	canvas.getByRole("textbox", { name: LABEL });
 
 export const Empty: Story = {};
-
-export const Placeholder: Story = {
-	args: { placeholder: "For example Anna de Vries" },
-};
 
 export const Filled: Story = {
 	args: { value: VALUE },

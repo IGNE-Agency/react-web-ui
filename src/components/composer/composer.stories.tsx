@@ -35,8 +35,6 @@ type Person = Readonly<{
 }>;
 
 const EDITOR_LABEL = "Comment";
-const PLACEHOLDER =
-	"Write a comment, use @ to mention someone";
 const DRAFT = "Could you take another look?";
 const IMAGE_NAME = "scan.png";
 const CLEAR_LABEL = "Clear draft";
@@ -116,9 +114,6 @@ const ComposerParts = ({
 		</Composer.Attachments>
 		<Composer.AttachmentsError />
 		<Composer.Editor label={EDITOR_LABEL}>
-			<Composer.Placeholder>
-				{PLACEHOLDER}
-			</Composer.Placeholder>
 			<Composer.Mentions
 				label={MENTIONS}
 				sources={[PEOPLE_SOURCE]}
@@ -207,7 +202,6 @@ const meta = {
 	component: Composer,
 	args: {
 		label: EDITOR_LABEL,
-		placeholder: PLACEHOLDER,
 		mentions: { label: MENTIONS, sources: [PEOPLE_SOURCE] },
 		attachments: ATTACHMENT_OPTIONS,
 		maxLength: 2000,
@@ -225,9 +219,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {
 	play: async ({ canvas }) => {
-		await expect(
-			editor(canvas),
-		).toHaveAccessibleDescription(PLACEHOLDER);
+		await expect(editor(canvas)).toHaveAccessibleName(
+			EDITOR_LABEL,
+		);
 		await expect(sendButton(canvas)).toBeDisabled();
 	},
 };
@@ -278,9 +272,9 @@ export const Disabled: Story = {
 export const Parts: Story = {
 	render: ComposerParts,
 	play: async ({ canvas }) => {
-		await expect(
-			editor(canvas),
-		).toHaveAccessibleDescription(PLACEHOLDER);
+		await expect(editor(canvas)).toHaveAccessibleName(
+			EDITOR_LABEL,
+		);
 		await expect(sendButton(canvas)).toBeDisabled();
 	},
 };

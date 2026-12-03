@@ -28,7 +28,7 @@ import style from "./field.module.scss";
  * `<Control>Field` prefab and the `TSF<Control>Field` connector.
  */
 export type FieldProps = Readonly<{
-	/** The visible label; never only a placeholder. */
+	/** The field's name, shown outside the control, never inside it. */
 	label: string;
 	/** Help shown under the control, before any error. */
 	description?: ReactNode;

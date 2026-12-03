@@ -33,13 +33,6 @@
 		text-overflow: ellipsis;
 
 		@include form.field-text-metrics;
-
-		&[data-placeholder] {
-			color: var(
-				--kit-select-placeholder-fg,
-				var(--_kit-field-fg)
-			);
-		}
 	}
 
 	.icon {

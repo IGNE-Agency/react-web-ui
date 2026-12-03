@@ -39,7 +39,6 @@ import {
 import {
 	ComposerEditor,
 	type ComposerEditorProps,
-	ComposerPlaceholder,
 } from "./composer-editor.tsx";
 import {
 	ComposerMentions,
@@ -325,8 +324,6 @@ export type ComposerProps = Omit<
 > &
 	Omit<ComposerEditorProps, "children" | "className"> &
 	Readonly<{
-		/** Shown while the draft is empty, and describes the editor. */
-		placeholder?: string;
 		/** The `@` typeahead, where the composer takes mentions. */
 		mentions?: ComposerMentionsProps;
 		/** The staged files and the button that adds them, where the composer takes attachments. */
@@ -335,7 +332,6 @@ export type ComposerProps = Omit<
 
 const Prefab = ({
 	label,
-	placeholder,
 	minLines,
 	maxLines,
 	mentions,
@@ -375,11 +371,6 @@ const Prefab = ({
 				label={label}
 				minLines={minLines}
 				maxLines={maxLines}>
-				{placeholder === undefined ? null : (
-					<ComposerPlaceholder>
-						{placeholder}
-					</ComposerPlaceholder>
-				)}
 				{mentions === undefined ? null : (
 					<ComposerMentions {...mentions} />
 				)}
@@ -402,7 +393,6 @@ export type ComposerParts = typeof Prefab &
 	Readonly<{
 		Root: typeof Root;
 		Editor: typeof ComposerEditor;
-		Placeholder: typeof ComposerPlaceholder;
 		Mentions: typeof ComposerMentions;
 		Toolbar: typeof Toolbar;
 		Attachments: typeof ComposerAttachments;
@@ -432,7 +422,6 @@ export const Composer: ComposerParts = Object.assign(
 	{
 		Root,
 		Editor: ComposerEditor,
-		Placeholder: ComposerPlaceholder,
 		Mentions: ComposerMentions,
 		Toolbar,
 		Attachments: ComposerAttachments,

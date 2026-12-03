@@ -47,8 +47,7 @@ const meta = {
 			{ component: "components/text-field" },
 			{
 				page: "Principles/Accessibility",
-				section:
-					"An accessible name is never only a placeholder",
+				section: "A field takes no placeholder",
 			},
 			{
 				component: "components/field",

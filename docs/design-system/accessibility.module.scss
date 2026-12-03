@@ -44,6 +44,38 @@
 	inline-size: min(100%, 16rem);
 }
 
+.floatingCard {
+	border-radius: var(--sys-radius-md);
+	background: var(--sys-color-surface);
+	padding: var(--sys-unit-16) var(--sys-unit-12);
+	inline-size: min(100%, 18rem);
+}
+
+.floatingField {
+	position: relative;
+	display: block;
+	border: 1px solid var(--sys-color-border);
+	border-radius: var(--sys-radius-sm);
+	padding: var(--sys-unit-8);
+	color: var(--sys-color-text);
+	font: var(--sys-font-body-medium);
+}
+
+.floatingLabel {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: var(--sys-unit-6);
+	translate: 0 -50%;
+	overflow: hidden;
+	max-inline-size: 50%;
+	background: var(--sys-color-surface);
+	padding-inline: var(--sys-unit-2);
+	color: var(--sys-color-text-muted);
+	font: var(--sys-font-body-small);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
 .contrastPair {
 	display: grid;
 	place-items: center;

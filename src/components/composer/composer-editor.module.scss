@@ -27,24 +27,6 @@
 		overflow-wrap: anywhere;
 	}
 
-	.placeholder {
-		position: absolute;
-		inset-block-start: var(
-			--kit-composer-editor-pad,
-			var(--sys-unit-6)
-		);
-		inset-inline-start: var(
-			--kit-composer-editor-pad,
-			var(--sys-unit-6)
-		);
-		color: var(
-			--kit-composer-placeholder-fg,
-			var(--sys-color-text-placeholder)
-		);
-		pointer-events: none;
-		user-select: none;
-	}
-
 	.menu {
 		@include popup.surface;
 

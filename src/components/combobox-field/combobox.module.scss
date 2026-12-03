@@ -39,10 +39,6 @@
 		hyphens: auto;
 
 		@include form.field-text-metrics;
-
-		.control[data-placeholder] & {
-			color: var(--_kit-field-placeholder-fg);
-		}
 	}
 
 	.trigger {

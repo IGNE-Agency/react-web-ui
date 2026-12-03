@@ -30,41 +30,79 @@ A screen reader doesn't see a layout. It walks a tree of the things on the page,
 
 So a control's name matters more than anything around it. The best name is simply the label everyone can see, used as the one and only name, so what is read aloud and what is on screen can never drift apart. A hint or an error under a field only reaches a listener when it is tied to that field; red text beside it is silent otherwise. And something drawn only to be looked at, like an icon beside a label or a status dot, is kept out of the reading altogether, so it doesn't interrupt the name it decorates.
 
-A placeholder is not a name. It disappears the moment someone types, it is read out inconsistently, and it is drawn faint on purpose, so a field named only by its placeholder loses its name as soon as it is used. Every field gets a label that stays; a format hint goes in the description under it, which stays on screen while the field is being filled in.
+A few of these rules are about what you can see as well as hear, and live with [interaction](?path=/docs/design-system-principles-interaction--docs): [everything you can reach with the keyboard shows the focus ring](?path=/docs/design-system-principles-interaction--docs#everything-you-can-reach-with-the-keyboard-shows-the-focus-ring), [never use the title attribute](?path=/docs/design-system-principles-interaction--docs#never-use-the-title-attribute), [an icon-only control always has a tooltip and an accessible name](?path=/docs/design-system-principles-interaction--docs#an-icon-only-control-always-has-a-tooltip-and-an-accessible-name), and [a non-focusable element is decoration, not an exemption](?path=/docs/design-system-principles-interaction--docs#a-non-focusable-element-is-decoration-not-an-exemption).
+
+## What an empty field shows
+
+A placeholder is the faint text inside an empty field that says what goes in it, or how. It looks like a saving: the name, the hint and an example all fit inside the box. But it only lasts until the first keystroke, and [the Nielsen Norman Group's study of placeholders](https://www.nngroup.com/articles/form-design-placeholders/) lists what it costs after that. The hint disappears as soon as someone types, so they have to hold it in their head while they type. They can't check what they entered against it before they submit, and when an error comes back, the hint that would have helped fix it is gone. Text inside a field is easily taken for a value already filled in, so the field gets skipped. It is drawn faint so it won't pass for a value, which makes it hard to read. And not every screen reader reads it out.
+
+So the kit's fields take no placeholder at all. <Pull>Anything a placeholder would say is worth keeping on screen while the field is filled in.</Pull> The [HTML standard](https://html.spec.whatwg.org/multipage/input.html#the-placeholder-attribute) already says a placeholder "should not be used as an alternative to a label", and the [GOV.UK Design System](https://design-system.service.gov.uk/components/text-input/) says "Do not use placeholder text in place of a label, or for hints or examples". Every field has a label outside it and a description under it, and both stay put while someone types and while they fix an error.
 
 <DoDont>
 	<Example
 		kind="do"
-		caption="Named, and the format survives the first keystroke."
+		caption="Named, and the example is still there after the first keystroke."
 		visual={
 			<TextField
 				className={styles.textField}
 				label="IBAN"
-				description="Format: NL00 BANK 0000 0000 00"
-				placeholder="NL91 ABNA 0417 1643 00"
-				value="NL91 ABNA 0417 1643 00"
+				description="For example NL91 ABNA 0417 1643 00"
+				value="NL91 ABNA 0417"
 				onValueChange={() => {}}
 			/>
 		}
 	/>
 	<Example
 		kind="dont"
-		caption="Unnamed once it has a value, and the hint leaves at the same moment."
+		caption="The name and the example both leave at the first keystroke."
 		visual={
 			<div className={styles.fields}>
 				<span
 					className={`${styles.field} ${styles.placeholder}`}>
-					IBAN
+					IBAN, for example NL91 ABNA 0417 1643 00
 				</span>
-				<span className={styles.field}>
-					NL91 ABNA 0417 1643 00
-				</span>
+				<span className={styles.field}>NL91 ABNA 0417</span>
 			</div>
 		}
 	/>
 </DoDont>
 
-A few of these rules are about what you can see as well as hear, and live with [interaction](?path=/docs/design-system-principles-interaction--docs): [everything you can reach with the keyboard shows the focus ring](?path=/docs/design-system-principles-interaction--docs#everything-you-can-reach-with-the-keyboard-shows-the-focus-ring), [never use the title attribute](?path=/docs/design-system-principles-interaction--docs#never-use-the-title-attribute), [an icon-only control always has a tooltip and an accessible name](?path=/docs/design-system-principles-interaction--docs#an-icon-only-control-always-has-a-tooltip-and-an-accessible-name), and [a non-focusable element is decoration, not an exemption](?path=/docs/design-system-principles-interaction--docs#a-non-focusable-element-is-decoration-not-an-exemption).
+When a design calls for a placeholder, what it wanted to say has a place of its own:
+
+- **A format hint or an example** goes in the field's description, such as "For example NL91 ABNA 0417 1643 00".
+- **The label** sits outside the field, always: never inside it, and never floating on its border. The floating label, Material Design's answer to the same problem, starts as a placeholder and shrinks onto the border once someone types. It ends up small, faint and cut off when it is long, with nowhere left for a hint. The kit's parts can't build one, but an app's own styles could pull a label onto the border; don't.
+- **A search box** shows its icon, and keeps a label for screen readers that names what it looks through, such as "Search clients by name or citizen service number". Someone who can see the screen reads the scope from what the search sits above, like the list it narrows. Where that isn't clear, the search shows its label or a description, like any other field.
+- **A select or a combobox** shows an empty trigger, with only its chevron, until something is chosen. Its label already says what to choose, so "Choose…" would only repeat it.
+
+<DoDont>
+	<Example
+		kind="do"
+		caption="The label above the field, whole, with room for a hint under it."
+		visual={
+			<TextField
+				className={styles.textField}
+				label="Name on the bank account"
+				description="As it appears on the bank statement."
+				value="A. de Vries"
+				onValueChange={() => {}}
+			/>
+		}
+	/>
+	<Example
+		kind="dont"
+		caption="A label floated onto the border: small, faint, cut off, and no room for the hint."
+		visual={
+			<div className={styles.floatingCard}>
+				<span className={styles.floatingField}>
+					<span className={styles.floatingLabel}>
+						Name on the bank account
+					</span>
+					A. de Vries
+				</span>
+			</div>
+		}
+	/>
+</DoDont>
 
 ## Speaking at the right moment
 
@@ -256,31 +294,30 @@ A leading glyph, an affix, a status dot, the spinner in an overlay message: anyt
 
 </Details>
 
-<Details title="An accessible name is never only a placeholder">
+<Details title="A field takes no placeholder">
 
-Every control takes a visible label; where the layout genuinely cannot carry one, the name is an `aria-label`, which is still not the placeholder. A format hint goes in the description. Shown in [A screen, read aloud](#a-screen-read-aloud).
+No field or part takes placeholder text. The label sits outside the control, never inside it or floating on its border; a format hint or an example goes in the description. A search box keeps its label for screen readers, naming what it searches, and shows it, or a description, where its scope isn't clear from the page. An empty select or combobox shows only its chevron. Explained in [What an empty field shows](#what-an-empty-field-shows).
 
 <DoDont>
-<Example kind="do" caption="Named, and the format survives the first keystroke.">
+<Example kind="do" caption="Named, and the example is still there after the first keystroke.">
 
 ```tsx
 <TextField
 	label={label}
-	description={formatHint}
-	placeholder={example}
+	description={example}
 	value={value}
 	onValueChange={setValue}
 />
 ```
 
 </Example>
-<Example kind="dont" caption="Unnamed once it has a value, and the hint leaves at the same moment.">
+<Example kind="dont" caption="The name and the example both leave at the first keystroke.">
 
 ```tsx
-<Input
-	placeholder={label}
+<input
+	placeholder={`${label}, ${example}`}
 	value={value}
-	onValueChange={setValue}
+	onChange={onChange}
 />
 ```
 

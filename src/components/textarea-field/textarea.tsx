@@ -9,7 +9,11 @@ import style from "./textarea-field.module.scss";
 
 export type TextareaProps = Omit<
 	BaseField.Control.Props,
-	"value" | "defaultValue" | "onValueChange" | "render"
+	| "value"
+	| "defaultValue"
+	| "onValueChange"
+	| "render"
+	| "placeholder"
 > &
 	Readonly<{
 		/**

@@ -34,7 +34,6 @@ import { TSFComboboxField } from "./tsf-combobox-field.tsx";
 const LABEL = "Status";
 const MULTIPLE_LABEL = "Statuses";
 const SELECTED_LABEL = "Selected statuses";
-const PLACEHOLDER = "Choose…";
 const DESCRIPTION = "The status the invoice is in now.";
 const REJECTED_ERROR =
 	"A rejected invoice needs a new number.";
@@ -102,9 +101,7 @@ const ComposedCombobox = (): ReactElement => {
 			<Combobox.Control ref={anchorRef}>
 				<Combobox.Trigger>
 					<Combobox.TriggerValue>
-						{value === null
-							? PLACEHOLDER
-							: statusLabel(value)}
+						{value === null ? null : statusLabel(value)}
 					</Combobox.TriggerValue>
 					<Combobox.Icon>
 						<Icon svg={ExpandMoreIcon} label="" />
@@ -163,6 +160,10 @@ const meta = {
 		designSystem: [
 			{ page: "Patterns", section: "Where you type" },
 			{
+				page: "Principles/Accessibility",
+				section: "A field takes no placeholder",
+			},
+			{
 				page: "Patterns",
 				section:
 					"Every popup that lists things shares one surface and one row",
@@ -189,7 +190,6 @@ const meta = {
 	render: ControlledComboboxField,
 	args: {
 		label: LABEL,
-		placeholder: PLACEHOLDER,
 		items: STATUSES,
 		itemKey: status => status,
 		itemToStringLabel: statusLabel,
@@ -219,7 +219,7 @@ const MULTIPLE = {
 	value: [],
 } as const;
 
-export const Placeholder: Story = {};
+export const Unselected: Story = {};
 
 export const Filled: Story = {
 	args: { value: "sent" },

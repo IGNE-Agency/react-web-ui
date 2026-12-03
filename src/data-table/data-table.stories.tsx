@@ -558,7 +558,7 @@ const DataViewTable = ({
 		<>
 			<FilterBar.Root filters={filters}>
 				<FilterBar.Search
-					label="Search by client"
+					label="Search clients by name"
 					icon={<Icon svg={SearchIcon} label="" />}
 				/>
 				<FilterBar.Drawer swipeDirection="right">

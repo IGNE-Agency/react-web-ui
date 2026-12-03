@@ -10,10 +10,7 @@ export type {
 	ComposerAttachmentState,
 	ComposerAttachmentsProps,
 } from "./composer-attachments.tsx";
-export type {
-	ComposerEditorProps,
-	ComposerPlaceholderProps,
-} from "./composer-editor.tsx";
+export type { ComposerEditorProps } from "./composer-editor.tsx";
 export type { ComposerMentionsProps } from "./composer-mentions.tsx";
 export type {
 	MentionCandidate,

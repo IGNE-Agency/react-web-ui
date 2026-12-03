@@ -80,7 +80,7 @@ const ComposedSelect = () => {
 				{LABEL} <Field.Requiredness />
 			</Select.Label>
 			<Select.Trigger>
-				<Select.Value placeholder="Choose a status" />
+				<Select.Value />
 				<Select.Icon>
 					<Icon svg={ExpandMoreIcon} label="" />
 				</Select.Icon>
@@ -105,6 +105,10 @@ const meta = {
 		test: { clearMocks: true },
 		designSystem: [
 			{ page: "Patterns", section: "Where you type" },
+			{
+				page: "Principles/Accessibility",
+				section: "A field takes no placeholder",
+			},
 			{
 				page: "Patterns",
 				section:
@@ -137,7 +141,6 @@ const meta = {
 	render: ControlledSelectField,
 	args: {
 		label: LABEL,
-		placeholder: "Choose a status",
 		options: STATUS_OPTIONS,
 		value: null,
 		load: mappedArg(OPTIONS_LOADS, "loaded"),
@@ -165,7 +168,7 @@ const STATUS = "[role=status]";
 const trigger = (canvas: Canvas) =>
 	canvas.getByRole("combobox", { name: LABEL });
 
-export const Placeholder: Story = {};
+export const Unselected: Story = {};
 
 export const Filled: Story = {
 	args: { value: "sent" },

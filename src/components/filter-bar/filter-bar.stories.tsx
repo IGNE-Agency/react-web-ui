@@ -38,7 +38,7 @@ import {
 
 const CLIENT_LABEL = "Client";
 const ALL_CLIENTS = "All clients";
-const SEARCH_LABEL = "Search by client";
+const SEARCH_LABEL = "Search clients by name";
 const FILTERS_LABEL = "Filters";
 const FILTERS_TITLE = "Filter clients";
 const CLOSE_LABEL = "Close";
