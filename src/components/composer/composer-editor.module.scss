@@ -15,14 +15,8 @@
 			--kit-composer-editor-pad,
 			var(--sys-unit-6)
 		);
-		min-block-size: calc(
-			var(--kit-composer-min-lines) * 1lh +
-				var(--kit-composer-editor-pad, var(--sys-unit-6))
-		);
-		max-block-size: calc(
-			var(--kit-composer-max-lines) * 1lh +
-				var(--kit-composer-editor-pad, var(--sys-unit-6))
-		);
+		box-sizing: content-box;
+		overflow-y: auto;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}

@@ -29,6 +29,7 @@
 	}
 
 	.textarea {
+		flex: none;
 		resize: none;
 		overflow-y: auto;
 		line-height: inherit;

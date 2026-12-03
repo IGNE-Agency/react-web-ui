@@ -20,6 +20,10 @@ import {
 	MentionExtension,
 } from "./mention-node.tsx";
 import { parseMentionString } from "./mention-text.tsx";
+import {
+	type LineLimits,
+	lineLimits,
+} from "../../lib/line-limits.ts";
 
 const seedEditorState = (value: string) => (): void => {
 	const root = $getRoot();
@@ -46,22 +50,19 @@ const seedEditorState = (value: string) => (): void => {
 	root.append(paragraph);
 };
 
-export type ComposerEditorProps = Readonly<{
-	/** The editor's accessible name, such as "Comment". */
-	label: string;
-	/** Lines of height while short. @default 3 */
-	minLines?: number;
-	/** Lines of height before it scrolls. */
-	maxLines?: number;
-	/** Editor plugins, such as `Composer.Mentions`. */
-	children?: ReactNode;
-	className?: string;
-}>;
+export type ComposerEditorProps = LineLimits &
+	Readonly<{
+		/** The editor's accessible name, such as "Comment". */
+		label: string;
+		/** Editor plugins, such as `Composer.Mentions`. */
+		children?: ReactNode;
+		className?: string;
+	}>;
 
 /** The composer's plain-text editor, with mentions and Enter to send. */
 export const ComposerEditor = ({
 	label,
-	minLines = 3,
+	minLines,
 	maxLines,
 	children,
 	className,
@@ -96,14 +97,10 @@ export const ComposerEditor = ({
 		<LexicalExtensionComposer
 			extension={extension}
 			contentEditable={null}>
-			<div
-				className={clsx(style.editor, className)}
-				style={{
-					"--kit-composer-min-lines": minLines,
-					"--kit-composer-max-lines": maxLines,
-				}}>
+			<div className={clsx(style.editor, className)}>
 				<ContentEditable
 					className={style.content}
+					style={lineLimits({ minLines, maxLines })}
 					aria-label={label}
 					aria-disabled={disabled || undefined}
 					{...(mentionsListboxId === null

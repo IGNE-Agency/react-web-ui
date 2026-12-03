@@ -21,7 +21,7 @@ export type TextareaFieldProps = Omit<
 	| "enterKeyHint"
 	| "labelHidden"
 > &
-	Pick<TextareaProps, "rows" | "maxRows">;
+	Pick<TextareaProps, "minLines" | "maxLines">;
 
 /**
  * A multi-line text field: `TextField`'s anatomy over a `<textarea>` that
@@ -41,8 +41,8 @@ export const TextareaField = ({
 	description,
 	errors,
 	requiredness,
-	rows,
-	maxRows,
+	minLines,
+	maxLines,
 	value,
 	onValueChange,
 	disabled,
@@ -73,8 +73,8 @@ export const TextareaField = ({
 		</TextInput.Label>
 		<TextInput.Group className={style.group}>
 			<Textarea
-				rows={rows}
-				maxRows={maxRows}
+				minLines={minLines}
+				maxLines={maxLines}
 				{...controlProps}
 			/>
 			<TextInput.Bar>

@@ -290,6 +290,34 @@ export const Typing: Story = {
 	},
 };
 
+export const GrowsBetweenLineLimits: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { minLines: 2, maxLines: 4 },
+	play: async ({ canvas }) => {
+		const field = editor(canvas);
+		const height = () =>
+			field.getBoundingClientRect().height;
+		const newLine = "{Shift>}{Enter}{/Shift}";
+		const empty = height();
+
+		await userEvent.click(field);
+		await userEvent.keyboard(
+			`one${newLine}two${newLine}three`,
+		);
+		const three = height();
+		await expect(three).toBeGreaterThan(empty);
+
+		await userEvent.keyboard(`${newLine}four`);
+		const four = height();
+		await expect(four).toBeGreaterThan(three);
+
+		await userEvent.keyboard(
+			`${newLine}five${newLine}six${newLine}seven`,
+		);
+		await expect(height()).toBe(four);
+	},
+};
+
 export const SendKeyboard: Story = {
 	tags: ["!dev", "!autodocs"],
 	play: async ({ args, canvas }) => {
