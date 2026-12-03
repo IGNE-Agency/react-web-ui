@@ -47,8 +47,6 @@ const alwaysRetryable = (): boolean => true;
 /** Everything a combobox field takes besides its items, its value and how it reads them. */
 export type ComboboxFieldChrome = FieldProps &
 	Readonly<{
-		/** Shown in the control while nothing is chosen. */
-		placeholder?: string;
 		/** Whether the field is disabled. */
 		disabled?: boolean;
 		/** Shows the value without letting it be changed. */
@@ -132,7 +130,6 @@ const FieldBody = <TItem,>({
 		dirty,
 		touched,
 		pending,
-		placeholder,
 		disabled,
 		readOnly,
 		name,
@@ -233,9 +230,7 @@ const FieldBody = <TItem,>({
 			<Combobox.Control ref={anchorRef}>
 				{mode.multiple === true && (
 					<Combobox.Chips>
-						{first === undefined ? (
-							<span aria-hidden="true">{placeholder}</span>
-						) : (
+						{first === undefined ? null : (
 							<Combobox.ChipList
 								label={mode.selectedLabel}
 								items={states}
@@ -273,15 +268,11 @@ const FieldBody = <TItem,>({
 				<Combobox.Trigger>
 					{mode.multiple === true ? (
 						<Combobox.SpokenValue>
-							{first === undefined
-								? placeholder
-								: states.map(nameOf).join(", ")}
+							{states.map(nameOf).join(", ")}
 						</Combobox.SpokenValue>
 					) : (
 						<Combobox.TriggerValue>
-							{first === undefined
-								? placeholder
-								: view(first)}
+							{first === undefined ? null : view(first)}
 						</Combobox.TriggerValue>
 					)}
 					<Combobox.Pending>

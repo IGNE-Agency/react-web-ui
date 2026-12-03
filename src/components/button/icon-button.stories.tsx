@@ -101,3 +101,38 @@ export const Touch: Story = {
 		await expect(args.onClick).toHaveBeenCalledOnce();
 	},
 };
+
+export const Busy: Story = {
+	args: { busy: true },
+	play: async ({ canvas }) => {
+		const button = canvas.getByRole("button", {
+			name: ICON_ONLY_LABEL,
+		});
+
+		await waitFor(() =>
+			expect(button).toHaveAttribute("aria-busy", "true"),
+		);
+	},
+};
+
+export const BusyRefusesInput: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { busy: true },
+	play: async ({ args, canvas }) => {
+		const button = canvas.getByRole("button", {
+			name: ICON_ONLY_LABEL,
+		});
+
+		await userEvent.tab();
+		await expect(button).toHaveFocus();
+
+		await userEvent.keyboard("{Enter}");
+		await userEvent.click(button);
+		await userEvent.pointer({
+			keys: "[TouchA]",
+			target: button,
+		});
+
+		await expect(args.onClick).not.toHaveBeenCalled();
+	},
+};

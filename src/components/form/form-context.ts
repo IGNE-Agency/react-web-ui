@@ -1,6 +1,7 @@
 import {
 	type Context,
 	createContext,
+	type RefCallback,
 	useContext,
 } from "react";
 
@@ -29,10 +30,31 @@ export const FormStatusProvider: typeof FormStatusContext.Provider =
 	FormStatusContext.Provider;
 
 /**
- * The enclosing `Form.Root`'s live region, which sits outside its inert fields.
+ * The enclosing `Form.Root`'s live region, which sits outside its fields.
  *
  * @example
  * const status = useFormStatus();
  */
 export const useFormStatus = (): HTMLElement | null =>
 	useContext(FormStatusContext);
+
+const FormSubmitContext: Context<
+	RefCallback<HTMLButtonElement>
+> = createContext<RefCallback<HTMLButtonElement>>(
+	() => undefined,
+);
+
+/** Provides the ref `Form.Submit` registers its button through. */
+export const FormSubmitProvider: typeof FormSubmitContext.Provider =
+	FormSubmitContext.Provider;
+
+/**
+ * The enclosing `Form.Root`'s ref for its submit button, where focus returns
+ * after a submit.
+ *
+ * @example
+ * <button ref={useFormSubmitRef()} type="submit" />
+ */
+export const useFormSubmitRef =
+	(): RefCallback<HTMLButtonElement> =>
+		useContext(FormSubmitContext);

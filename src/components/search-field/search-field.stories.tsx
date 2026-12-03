@@ -17,7 +17,8 @@ import {
 import { TSFSearchField } from "./tsf-search-field.tsx";
 
 const LABEL = "Search clients";
-const PLACEHOLDER = "Name or citizen service number";
+const HIDDEN_LABEL =
+	"Search clients by name or citizen service number";
 const QUERY = "de Vries";
 
 const ControlledSearchField = (
@@ -44,6 +45,10 @@ const meta = {
 	parameters: {
 		designSystem: [
 			{ page: "Patterns", section: "Where you type" },
+			{
+				page: "Principles/Accessibility",
+				section: "A field takes no placeholder",
+			},
 			{ component: "components/text-field" },
 			{
 				page: "Principles/Accessibility",
@@ -88,10 +93,6 @@ const clearButton = (canvas: Canvas) =>
 
 export const Empty: Story = {};
 
-export const Placeholder: Story = {
-	args: { placeholder: PLACEHOLDER },
-};
-
 export const Filled: Story = {
 	args: { value: QUERY },
 };
@@ -119,8 +120,8 @@ export const WithDescription: Story = {
 
 export const LabelHidden: Story = {
 	args: {
+		label: HIDDEN_LABEL,
 		labelHidden: true,
-		placeholder: PLACEHOLDER,
 	},
 };
 

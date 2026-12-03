@@ -4,7 +4,7 @@
 /// text that names something only a glyph shows.
 ///
 /// @example
-///   @use "../../style/visually-hidden.scss" as a11y;
+///   @use "@igne-agency/react-web-ui/scss/visually-hidden" as a11y;
 ///
 ///   .label {
 ///       @include a11y.visually-hidden;

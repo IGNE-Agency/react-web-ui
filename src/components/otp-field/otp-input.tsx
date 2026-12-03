@@ -152,7 +152,7 @@ const OtpInputGroup = ({
 
 export type OtpInputInputProps = Omit<
 	BaseOTPField.Input.Props,
-	"className"
+	"className" | "placeholder"
 > &
 	Readonly<{ className?: string }>;
 

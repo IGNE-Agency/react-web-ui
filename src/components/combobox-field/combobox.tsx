@@ -332,10 +332,10 @@ const ComboboxTrigger = ({
 };
 
 /**
- * The value the trigger shows, such as the chosen item or the placeholder.
+ * The value the trigger shows: the chosen item, or nothing while none is chosen.
  *
  * @example
- * <Combobox.TriggerValue>{label ?? placeholder}</Combobox.TriggerValue>
+ * <Combobox.TriggerValue>{label}</Combobox.TriggerValue>
  */
 const ComboboxTriggerValue = ({
 	className,
@@ -380,8 +380,8 @@ const ComboboxPending = (
 
 /**
  * The area beside the trigger that shows the selection of a multiple
- * combobox: a `ChipList`, or a placeholder while nothing is chosen. The arrow
- * keys move from its first and last chip back to the trigger.
+ * combobox: a `ChipList`, empty while nothing is chosen. The arrow keys move
+ * from its first and last chip back to the trigger.
  *
  * @example
  * <Combobox.Chips>
@@ -579,7 +579,7 @@ const ComboboxPopup = ({
 
 export type ComboboxSearchProps = Omit<
 	BaseCombobox.Input.Props,
-	"aria-label" | "aria-labelledby"
+	"aria-label" | "aria-labelledby" | "placeholder"
 >;
 
 /**

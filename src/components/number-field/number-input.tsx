@@ -216,7 +216,7 @@ const NumberInputAffix = ({
 
 export type NumberInputInputProps = Omit<
 	BaseNumberField.Input.Props,
-	"className"
+	"className" | "placeholder"
 > &
 	Readonly<{ className?: string }>;
 

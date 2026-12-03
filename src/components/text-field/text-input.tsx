@@ -215,7 +215,7 @@ const TextInputAffix = ({
 
 export type TextInputInputProps = Omit<
 	BaseInputProps,
-	"value" | "defaultValue" | "onValueChange"
+	"value" | "defaultValue" | "onValueChange" | "placeholder"
 >;
 
 /**

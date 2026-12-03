@@ -63,11 +63,23 @@ const isExternal = (id: string): boolean =>
 		name => id === name || id.startsWith(`${name}/`),
 	);
 
-/** Emits `base.css` from `src/style/base.scss` and the default theme as `tokens.css`. */
+const publicMixins = join(src, "style", "public");
+
+/** Emits `base.css` from `src/style/base.scss`, the default theme as `tokens.css`, and every mixin in `src/style/public/` under `scss/`. */
 const stylesheets = (): Plugin => ({
 	name: "kit-stylesheets",
 	apply: "build",
 	generateBundle() {
+		for (const file of readdirSync(publicMixins)) {
+			this.emitFile({
+				type: "asset",
+				fileName: `scss/${file}`,
+				source: readFileSync(
+					join(publicMixins, file),
+					"utf8",
+				),
+			});
+		}
 		this.emitFile({
 			type: "asset",
 			fileName: "base.css",

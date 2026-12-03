@@ -94,12 +94,13 @@ export type FilterBarSearchProps = Omit<
 /**
  * The live search input, a `SearchField` bound to the view's search. Search is
  * not part of the Apply/Cancel bargain: it narrows as you type, debounced by
- * the view. Its label is hidden and fills the placeholder unless told otherwise.
+ * the view. Its label is hidden unless told otherwise, and names what the
+ * search looks through, such as "Search clients by name or citizen service
+ * number".
  */
 const Search = ({
 	label,
 	labelHidden = true,
-	placeholder = label,
 	className,
 	...props
 }: FilterBarSearchProps): ReactNode => {
@@ -110,7 +111,6 @@ const Search = ({
 			{...props}
 			label={label}
 			labelHidden={labelHidden}
-			placeholder={placeholder}
 			value={search}
 			onValueChange={setSearch}
 			className={clsx(style.search, className)}

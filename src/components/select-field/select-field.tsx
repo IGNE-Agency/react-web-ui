@@ -10,8 +10,6 @@ export type SelectFieldProps<T extends string> =
 	FieldProps &
 		Omit<SelectRootProps<T>, "children"> &
 		Readonly<{
-			/** Shown on the trigger while nothing is selected. */
-			placeholder?: string;
 			/** How far the options have loaded, when they come from a query. */
 			load?: OptionsLoad;
 		}>;
@@ -32,7 +30,6 @@ export type SelectFieldProps<T extends string> =
 export const SelectField = <T extends string>({
 	label,
 	description,
-	placeholder,
 	load,
 	...rootProps
 }: SelectFieldProps<T>): ReactNode => (
@@ -40,7 +37,7 @@ export const SelectField = <T extends string>({
 		<Select.Label>
 			{label} <Field.Requiredness />
 		</Select.Label>
-		<Select.Control placeholder={placeholder} load={load} />
+		<Select.Control load={load} />
 		<Select.Description>{description}</Select.Description>
 		<Select.Error />
 	</Select.Root>

@@ -1,8 +1,8 @@
 @use "../style/layers.scss";
 @use "../style/checkbox.scss" as checkbox;
-@use "../style/focus.scss" as focus;
+@use "../style/public/focus.scss" as focus;
 @use "../style/state-layer.scss" as state;
-@use "../style/visually-hidden.scss" as a11y;
+@use "../style/public/visually-hidden.scss" as a11y;
 
 @layer kit.components {
 	.root {

@@ -8,7 +8,7 @@ import {
 /** What a search field takes beside the preset props. */
 export type SearchFieldExtraProps = Pick<
 	TextFieldBaseProps,
-	"labelHidden" | "placeholder" | "icon"
+	"labelHidden" | "icon"
 >;
 
 export type SearchFieldProps = TextPresetProps &
@@ -16,11 +16,12 @@ export type SearchFieldProps = TextPresetProps &
 
 /**
  * A search box: a `TextField` with an optional leading glyph and the clear
- * button. `labelHidden` keeps the name for screen readers where the layout
- * carries no room for a visible label.
+ * button. `labelHidden` keeps the label for screen readers, where it names what
+ * the search looks through; where that isn't clear from the page, show the
+ * label or a description instead.
  *
  * @example
- * <SearchField label="Search clients" icon={<SearchIcon />} value={search} onValueChange={setSearch} />
+ * <SearchField label="Search clients by name" labelHidden icon={<SearchIcon />} value={search} onValueChange={setSearch} />
  */
 export const SearchField = ({
 	enterKeyHint = "search",

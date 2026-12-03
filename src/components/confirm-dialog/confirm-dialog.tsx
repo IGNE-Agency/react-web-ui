@@ -8,15 +8,10 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { useBusyPhase } from "../../lib/hooks/use-busy-phase.ts";
 import {
 	Button,
 	type ButtonTone,
 } from "../button/button.tsx";
-import {
-	Spinner,
-	type SpinnerProps,
-} from "../spinner/spinner.tsx";
 import styles from "./confirm-dialog.module.scss";
 
 /** What a confirm runs: a promise keeps the dialog open and busy until it settles. */
@@ -256,7 +251,7 @@ export type ConfirmDialogConfirmProps = Readonly<{
 	children: ReactNode;
 }>;
 
-/** Acts, then closes once the action has settled. Put a `Spinner` in it to show the wait. */
+/** Acts, then closes once the action has settled, busy while it runs. */
 const ConfirmDialogConfirm = ({
 	onConfirm,
 	tone = "brand",
@@ -268,39 +263,10 @@ const ConfirmDialogConfirm = ({
 		<Button
 			variant="primary"
 			tone={tone}
-			aria-busy={pending || undefined}
-			aria-disabled={pending || undefined}
+			busy={pending}
 			onClick={() => confirm(onConfirm)}>
 			{children}
 		</Button>
-	);
-};
-
-export type ConfirmDialogSpinnerProps = Omit<
-	SpinnerProps,
-	"size"
-> &
-	Readonly<{
-		/** Size relative to the current font size (in `em`). @default 1 */
-		size?: number;
-	}>;
-
-/**
- * The spinner a pending confirm shows once it has run long enough to notice.
- * Renders nothing otherwise.
- *
- * @example
- * <ConfirmDialog.Confirm onConfirm={send}><ConfirmDialog.Spinner />Send</ConfirmDialog.Confirm>
- */
-const ConfirmDialogSpinner = ({
-	size = 1,
-	...props
-}: ConfirmDialogSpinnerProps): ReactNode => {
-	const { pending } = useContext(ConfirmContext);
-	const phase = useBusyPhase({ busy: pending });
-
-	return phase === "fresh" ? null : (
-		<Spinner size={size} {...props} />
 	);
 };
 
@@ -345,7 +311,6 @@ const ConfirmDialogPrefab = ({
 				<ConfirmDialogConfirm
 					onConfirm={onConfirm}
 					tone={tone}>
-					<ConfirmDialogSpinner />
 					{confirmLabel}
 				</ConfirmDialogConfirm>
 			</ConfirmDialogFooter>
@@ -365,7 +330,6 @@ type ConfirmDialogParts = typeof ConfirmDialogPrefab &
 		Footer: typeof ConfirmDialogFooter;
 		Cancel: typeof ConfirmDialogCancel;
 		Confirm: typeof ConfirmDialogConfirm;
-		Spinner: typeof ConfirmDialogSpinner;
 	}>;
 
 /**
@@ -398,5 +362,4 @@ export const ConfirmDialog: ConfirmDialogParts =
 		Footer: ConfirmDialogFooter,
 		Cancel: ConfirmDialogCancel,
 		Confirm: ConfirmDialogConfirm,
-		Spinner: ConfirmDialogSpinner,
 	});

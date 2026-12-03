@@ -1,7 +1,11 @@
 @use "../../style/layers.scss";
-@use "../../style/visually-hidden.scss" as a11y;
+@use "../../style/public/visually-hidden.scss" as a11y;
 
 @layer kit.components {
+	.form[tabindex="-1"] {
+		outline: none;
+	}
+
 	.fieldset {
 		display: contents;
 	}

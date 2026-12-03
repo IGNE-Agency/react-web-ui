@@ -63,7 +63,7 @@ A product is built from components, but people meet it in moments, and in famili
 
 - **Regions of data:** [data tables](?path=/docs/components-data-table--docs), [comment threads](?path=/docs/components-conversation--docs), [stale content](?path=/docs/components-stale--docs), the menus of [selects](?path=/docs/components-select-field--docs) and [comboboxes](?path=/docs/components-combobox-field--docs), and [popovers](?path=/docs/components-popover--docs) that load details.
 - **Telling people what happened:** [toasts](?path=/docs/components-toast--docs), [banners](?path=/docs/components-banner--docs), and the [status messages](?path=/docs/components-status-message--docs) for [loading](?path=/docs/components-loading-message--docs), [nothing found](?path=/docs/components-empty-message--docs) and [failure](?path=/docs/components-error-message--docs).
-- **Fields and forms:** [forms](?path=/docs/components-form--docs), [text fields](?path=/docs/components-text-field--docs), [password fields](?path=/docs/components-password-field--docs), [text areas](?path=/docs/components-textarea-field--docs), [number fields](?path=/docs/components-number-field--docs), [selects](?path=/docs/components-select-field--docs), [comboboxes](?path=/docs/components-combobox-field--docs), [date fields](?path=/docs/components-date-field--docs), [date range fields](?path=/docs/components-date-range-field--docs), [time fields](?path=/docs/components-time-field--docs), [checkboxes](?path=/docs/components-checkbox-field--docs), [checkbox groups](?path=/docs/components-checkbox-group-field--docs), [radio groups](?path=/docs/components-radio-group-field--docs), [segmented controls](?path=/docs/components-segmented-control-field--docs), [toggle groups](?path=/docs/components-toggle-group-field--docs), [switches](?path=/docs/components-switch-field--docs), [file fields](?path=/docs/components-file-field--docs), [photo fields](?path=/docs/components-photo-field--docs), [one-time code fields](?path=/docs/components-otp-field--docs) and the preset fields for [email](?path=/docs/components-email-field--docs), [phone numbers](?path=/docs/components-phone-field--docs) and [search](?path=/docs/components-search-field--docs).
+- **Fields and forms:** [forms](?path=/docs/components-form--docs), [text fields](?path=/docs/components-text-field--docs), [password fields](?path=/docs/components-password-field--docs), [text areas](?path=/docs/components-textarea-field--docs), [number fields](?path=/docs/components-number-field--docs), [selects](?path=/docs/components-select-field--docs), [comboboxes](?path=/docs/components-combobox-field--docs), [date fields](?path=/docs/components-date-field--docs), [date range fields](?path=/docs/components-date-range-field--docs), [time fields](?path=/docs/components-time-field--docs), [checkboxes](?path=/docs/components-checkbox-field--docs), [checkbox groups](?path=/docs/components-checkbox-group-field--docs), [radio groups](?path=/docs/components-radio-group-field--docs), [segmented controls](?path=/docs/components-segmented-control-field--docs), [toggle groups](?path=/docs/components-toggle-group-field--docs), [switches](?path=/docs/components-switch-field--docs), [file fields](?path=/docs/components-file-field--docs), [photo fields](?path=/docs/components-photo-field--docs), [one-time code fields](?path=/docs/components-otp-field--docs) and the preset fields for [email](?path=/docs/components-email-field--docs), [phone numbers](?path=/docs/components-phone-field--docs), [search](?path=/docs/components-search-field--docs) and [web addresses](?path=/docs/components-url-field--docs).
 - **Labels pinned to things:** [tags](?path=/docs/components-tag--docs), [tag groups](?path=/docs/components-tag-group--docs), [badges](?path=/docs/components-badge--docs) and the [filter bar](?path=/docs/components-filter-bar--docs).
 - **Navigation:** [the nav](?path=/docs/components-nav--docs), as a rail or a bar, [tabs](?path=/docs/components-tabs--docs) and [breadcrumbs](?path=/docs/components-breadcrumbs--docs).
 - **Above the page:** [tooltips](?path=/docs/components-tooltip--docs), [menus](?path=/docs/components-menu--docs), [popovers](?path=/docs/components-popover--docs), [dialogs](?path=/docs/components-dialog--docs), the confirmation dialog, [drawers](?path=/docs/components-drawer--docs) and [toasts](?path=/docs/components-toast--docs).
@@ -785,7 +785,7 @@ Every part of the box belongs to the field. [The cursor](?path=/docs/design-syst
 
 A part that acts is a button, an icon-only one, with everything [an icon-only control needs: a tooltip and an accessible name](?path=/docs/design-system-principles-interaction--docs#an-icon-only-control-always-has-a-tooltip-and-an-accessible-name). Clearing the field, showing a password, opening a calendar and copying to the clipboard are each our button set into the field, never a glyph that happens to answer a click.
 
-Invalid reaches the field's ink, not its buttons. The field's ink is set once, and every part that is ink follows it: the value, the placeholder, a unit, a separator between date segments, a chevron. A part that acts keeps its own colour, because red on something you press reads as destructive: a clear button that turns red says the wrong thing about what pressing it does. And a part reads the field's ink with no colour of its own to fall back on, because a second colour is a second place the muted ink can drift.
+Invalid reaches the field's ink, not its buttons. The field's ink is set once, and every part that is ink follows it: the value, a date segment still empty, a unit, a separator between date segments, a chevron. A part that acts keeps its own colour, because red on something you press reads as destructive: a clear button that turns red says the wrong thing about what pressing it does. And a part reads the field's ink with no colour of its own to fall back on, because a second colour is a second place the muted ink can drift.
 
 <DoDont>
 	<Example
@@ -864,7 +864,7 @@ Nobody likes being corrected mid-sentence. A form says nothing about errors whil
 
 A chip, a badge or a tag is a word pinned to something else: a status on a row, a count on a tab, a filter that's switched on. It annotates, so it has to stay quieter than the thing it belongs to. And its colour carries meaning, so the same tone has to mean the same thing on every screen.
 
-Here anything that carries a tone and a variant colours itself from one shared table of tones, which sets its fill, its ink and its border. Sharing one table is what stops these drifting: a new tone lands everywhere at once. The solid variant swaps [the role's own pair](?path=/docs/design-system-foundation-token-architecture--docs#a-component-reads-a-role-never-a-step) rather than bringing in a fourth colour, so it follows the theme.
+Here anything that carries a tone and a variant colours itself from one shared table of tones, which sets its fill, its ink and its border. Sharing one table is what stops these drifting: a new tone lands everywhere at once. The solid variant reads [the role's own solid fill and the ink made for it](?path=/docs/design-system-foundation-colour--docs#a-status-fill-always-takes-its-own-ink), never the container and ink swapped: a theme may make the container translucent, and then the swapped text would vanish.
 
 Shape and size come from one shared tag shell, which wraps the table of tones and adds the pill. A chip sits at the small label size. It is usually one of several in a row or a cell, and at body size a row of them is the loudest thing on the page instead of a note on the thing it belongs to.
 
@@ -1825,12 +1825,22 @@ On submit every problem shows at once, and the first invalid field takes focus a
 
 </Details>
 
-<Details title="The solid variant swaps the role's own pair instead of adding a colour">
+<Details title="The solid variant reads the role's solid pair, never its container and ink swapped">
 
 Explained in [Labels pinned to things](#labels-pinned-to-things).
 
 <DoDont>
-<Example kind="do" caption="Solid swaps the role's own pair, so it re-points with the theme.">
+<Example kind="do" caption="The role's solid fill with the ink made for it, so each re-points on its own.">
+
+```scss
+&[data-variant="solid"] {
+	--_kit-chip-bg: var(--sys-color-error-solid);
+	--_kit-chip-fg: var(--sys-color-error-on-solid);
+}
+```
+
+</Example>
+<Example kind="dont" caption="The container turned into ink: a theme that makes the container translucent makes the text vanish.">
 
 ```scss
 &[data-variant="solid"] {

@@ -35,7 +35,12 @@ const followWidth = (
 		fitToContent(element);
 	});
 	observer.observe(element);
-	return () => observer.disconnect();
+	const refit = () => fitToContent(element);
+	element.addEventListener("input", refit);
+	return () => {
+		observer.disconnect();
+		element.removeEventListener("input", refit);
+	};
 };
 
 /**

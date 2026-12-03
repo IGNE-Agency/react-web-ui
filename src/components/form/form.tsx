@@ -3,22 +3,22 @@ import {
 	type AnyFormApi,
 	useStore,
 } from "@tanstack/react-form";
+import { clsx } from "clsx";
 import {
 	type ComponentPropsWithRef,
 	type ReactElement,
 	type ReactNode,
-	useEffect,
-	useRef,
+	type Ref,
+	type RefCallback,
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { appLeaveGuard } from "../../lib/forms/app-defaults.ts";
 import {
 	formContext,
 	useFormContext,
 } from "../../lib/forms/context.tsx";
 import { normalizeFieldErrors } from "../../lib/forms/errors.ts";
-import { useFailedSubmitFocus } from "../../lib/forms/failed-submit.tsx";
-import { useBusyPhase } from "../../lib/hooks/use-busy-phase.ts";
 import {
 	type LeaveGuardPolicy,
 	whenDirty,
@@ -34,13 +34,15 @@ import {
 } from "../error-text/error-cascade.ts";
 import { ErrorText } from "../error-text/index.ts";
 import { Spinner } from "../spinner/index.ts";
-import { focusFirstInvalid } from "./first-invalid.ts";
 import {
 	FormDisabledProvider,
 	FormStatusProvider,
+	FormSubmitProvider,
 	useFormDisabled,
 	useFormStatus,
+	useFormSubmitRef,
 } from "./form-context.ts";
+import { useFormLock } from "./form-lock.ts";
 import style from "./form.module.scss";
 
 export type FormRootProps = Omit<
@@ -52,24 +54,25 @@ export type FormRootProps = Omit<
 		form: AnyFormApi;
 		/** Work the form waits on besides its own submit, such as a mutation it started. */
 		busy?: boolean;
-		/** When the form reports unsaved changes to the page's leave guards, decided from its live state. Defaults to `whenDirty`. */
+		/** When the form reports unsaved changes to the page's leave guards, decided from its live state. Defaults to the app's `leaveGuard` from `createAppForm`, else `whenDirty`. */
 		leaveGuard?: LeaveGuardPolicy;
 		children: ReactNode;
 	}>;
 
 /**
- * The `<form>`: it submits through the form instance, disables its fields while
- * busy, focuses the first invalid control when a form from `createAppForm`'s
- * hook fails a submit, and reports unsaved changes to the page's leave guards
- * while `leaveGuard` holds.
+ * The `<form>`: it submits through the form instance and disables its fields
+ * while busy. A form named by `aria-label` or `aria-labelledby` holds focus
+ * meanwhile. Afterwards focus goes to the first invalid control when a form
+ * from `createAppForm`'s hook fails a submit, else back where it was. It
+ * reports unsaved changes to the page's leave guards while `leaveGuard` holds.
  *
  * @example
- * <Form.Root form={form}>…</Form.Root>
+ * <Form.Root form={form} aria-label="Invoice">…</Form.Root>
  */
 const FormRoot = ({
 	form,
 	busy = false,
-	leaveGuard = whenDirty,
+	leaveGuard,
 	children,
 	...props
 }: FormRootProps): ReactNode => {
@@ -77,53 +80,42 @@ const FormRoot = ({
 		form.store,
 		state => state.isSubmitting,
 	);
-	const guarded = useStore(form.store, leaveGuard);
+	const guarded = useStore(
+		form.store,
+		leaveGuard ?? appLeaveGuard(form) ?? whenDirty,
+	);
 	useReportUnsavedChanges(guarded);
-	const disabled = busy || submitting;
-	const content = useRef<HTMLFieldSetElement>(null);
-	const [invalidSubmits, setInvalidSubmits] = useState(0);
-	const focusedSubmits = useRef(0);
+	const { locked, fieldsRef, submitRef } = useFormLock(
+		form,
+		busy || submitting,
+	);
 	const [cascade] = useState(() => createErrorCascade());
 	const [status, setStatus] = useState<HTMLElement | null>(
 		null,
 	);
 
-	useFailedSubmitFocus(form, () =>
-		setInvalidSubmits(count => count + 1),
-	);
-
-	useEffect(() => {
-		if (
-			disabled ||
-			content.current === null ||
-			focusedSubmits.current === invalidSubmits
-		) {
-			return;
-		}
-		focusedSubmits.current = invalidSubmits;
-		focusFirstInvalid(content.current);
-	}, [disabled, invalidSubmits]);
-
 	return (
 		<formContext.Provider value={form}>
 			<form
 				noValidate
-				aria-busy={disabled || undefined}
+				aria-busy={locked || undefined}
 				{...props}
+				className={clsx(style.form, props.className)}
 				onSubmit={event => {
 					event.preventDefault();
 					void form.handleSubmit();
 				}}>
 				<fieldset
-					ref={content}
-					disabled={disabled}
-					inert={disabled}
+					ref={fieldsRef}
+					disabled={locked}
 					className={style.fieldset}>
-					<FormDisabledProvider value={disabled}>
+					<FormDisabledProvider value={locked}>
 						<FormStatusProvider value={status}>
-							<ErrorCascadeProvider value={cascade}>
-								{children}
-							</ErrorCascadeProvider>
+							<FormSubmitProvider value={submitRef}>
+								<ErrorCascadeProvider value={cascade}>
+									{children}
+								</ErrorCascadeProvider>
+							</FormSubmitProvider>
 						</FormStatusProvider>
 					</FormDisabledProvider>
 				</fieldset>
@@ -167,9 +159,8 @@ export type FormPendingProps =
 	useRender.ComponentProps<"span">;
 
 /**
- * What the form shows while its wait is worth showing, such as a spinner: it
- * renders once the form has been busy for 150 ms, and stays at least 200 ms.
- * It is decoration; `Form.Submit` announces the wait.
+ * What the form shows while it is busy, such as a spinner. It is decoration;
+ * `Form.Submit` announces the wait.
  *
  * @example
  * <Form.Pending render={<Spinner size={1} />} />
@@ -178,27 +169,66 @@ const FormPending = ({
 	render,
 	ref,
 	...props
-}: FormPendingProps): ReactElement | null => {
-	const busy = useFormDisabled();
-	return useRender({
+}: FormPendingProps): ReactElement | null =>
+	useRender({
 		defaultTagName: "span",
 		render,
 		ref,
-		enabled: useBusyPhase({ busy }) !== "fresh",
+		enabled: useFormDisabled(),
 		props,
 	});
+
+const setRef = <T,>(
+	ref: Ref<T> | undefined,
+	element: T,
+): (() => void) => {
+	if (typeof ref === "function") {
+		const cleanup = ref(element);
+		return typeof cleanup === "function"
+			? cleanup
+			: () => ref(null);
+	}
+	if (ref === null || ref === undefined) {
+		return () => undefined;
+	}
+	ref.current = element;
+	return () => {
+		ref.current = null;
+	};
 };
+
+/**
+ * One ref callback that sets both refs, and clears both on cleanup.
+ *
+ * @example
+ * <button ref={bothRefs(ref, submitRef)} />
+ */
+const bothRefs =
+	<T,>(
+		first: Ref<T> | undefined,
+		second: RefCallback<T>,
+	): RefCallback<T> =>
+	element => {
+		const cleanups = [
+			setRef(first, element),
+			setRef(second, element),
+		];
+		return () => {
+			for (const cleanup of cleanups) {
+				cleanup();
+			}
+		};
+	};
 
 export type FormSubmitProps = Omit<ButtonProps, "type"> &
 	Readonly<{
-		/** What a wait is announced as once it has lasted, such as "Saving". */
+		/** What the wait is announced as, such as "Saving". */
 		busyLabel: string;
 	}>;
 
 /**
- * The form's submit button. A wait that lasts 150 ms shows a `Form.Pending`
- * spinner in place of its icon, is announced as `busyLabel`, and stays shown
- * at least 200 ms.
+ * The form's submit button. While the form is busy it is disabled, shows a
+ * spinner in place of its icon, and is announced as `busyLabel`.
  *
  * @example
  * <Form.Submit busyLabel="Saving">Save</Form.Submit>
@@ -207,25 +237,26 @@ const FormSubmit = ({
 	busyLabel,
 	variant = "primary",
 	icon,
+	ref,
 	children,
 	...props
 }: FormSubmitProps): ReactNode => {
 	const busy = useFormDisabled();
 	const status = useFormStatus();
-	const shown = useBusyPhase({ busy }) !== "fresh";
+	const submitRef = useFormSubmitRef();
 
 	return (
 		<>
 			<Button
 				{...props}
+				ref={bothRefs(ref, submitRef)}
 				type="submit"
 				variant={variant}
-				icon={shown ? undefined : icon}
-				aria-busy={shown || undefined}>
-				<FormPending render={<Spinner size={1} />} />
+				icon={busy ? <Spinner size={1} /> : icon}
+				aria-busy={busy || undefined}>
 				{children}
 			</Button>
-			{shown && status !== null
+			{busy && status !== null
 				? createPortal(busyLabel, status)
 				: null}
 		</>

@@ -4,42 +4,39 @@ import type { ReactNode } from "react";
 import { Field } from "../field/index.ts";
 import { useTextInputContext } from "../text-field/text-input-context.ts";
 import textInputStyle from "../text-field/text-field.module.scss";
+import {
+	type LineLimits,
+	lineLimits,
+} from "../../lib/line-limits.ts";
 import { useAutosize } from "./use-autosize.ts";
 import style from "./textarea-field.module.scss";
 
 export type TextareaProps = Omit<
 	BaseField.Control.Props,
-	"value" | "defaultValue" | "onValueChange" | "render"
+	| "value"
+	| "defaultValue"
+	| "onValueChange"
+	| "render"
+	| "placeholder"
 > &
-	Readonly<{
-		/**
-		 * Rows the control starts at, and never shrinks below. Two is the floor
-		 * that tells a textarea apart from a single-line field. @default 3
-		 */
-		rows?: number;
-		/** Rows it grows to before scrolling instead. */
-		maxRows?: number;
-	}>;
-
-const MIN_ROWS = 2;
+	LineLimits;
 
 /**
  * The bare `<textarea>` for a `TextInput.Group`, growing with its content
- * between `rows` and `maxRows`.
+ * between `minLines` and `maxLines`.
  *
  * @example
- * <TextInput.Group><Textarea rows={4} maxRows={12} /></TextInput.Group>
+ * <TextInput.Group><Textarea minLines={4} maxLines={12} /></TextInput.Group>
  */
 export const Textarea = ({
-	rows = 3,
-	maxRows,
+	minLines,
+	maxLines,
 	className,
 	...props
 }: TextareaProps): ReactNode => {
 	const { value, setValue, state, setControl } =
 		useTextInputContext();
 	const fit = useAutosize();
-	const minRows = Math.max(rows, MIN_ROWS);
 	return (
 		<Field.Control
 			render={
@@ -48,14 +45,7 @@ export const Textarea = ({
 						setControl(element);
 						return fit(element);
 					}}
-					rows={minRows}
-					style={{
-						minBlockSize: `calc(${minRows} * 1lh)`,
-						maxBlockSize:
-							maxRows === undefined
-								? undefined
-								: `calc(${maxRows} * 1lh)`,
-					}}
+					style={lineLimits({ minLines, maxLines })}
 				/>
 			}
 			value={value}

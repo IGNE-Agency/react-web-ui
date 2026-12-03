@@ -11,7 +11,7 @@ import { Textarea } from "./textarea.tsx";
 import { TSFTextareaField } from "./tsf-textarea-field.tsx";
 
 const COUNTER_MAX = 200;
-const MAX_ROWS = 8;
+const MAX_LINES = 8;
 const LABEL = "Note";
 const VALUE =
 	"The client asked to move the next session to the afternoon.";
@@ -70,7 +70,7 @@ const meta = {
 	args: {
 		label: LABEL,
 		value: "",
-		maxRows: MAX_ROWS,
+		maxLines: MAX_LINES,
 		onValueChange: fn(),
 	},
 } satisfies Meta<typeof TextareaField>;
@@ -80,10 +80,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {};
-
-export const Placeholder: Story = {
-	args: { placeholder: "Add a note for the consultant" },
-};
 
 export const Filled: Story = {
 	args: { value: VALUE },
@@ -135,10 +131,10 @@ export const CounterOverLimit: Story = {
 	},
 };
 
-export const ScrollsPastMaxRows: Story = {
+export const ScrollsPastMaxLines: Story = {
 	args: {
 		value: Array.from(
-			{ length: MAX_ROWS * 2 },
+			{ length: MAX_LINES * 2 },
 			() => VALUE,
 		).join("\n"),
 	},
@@ -181,6 +177,36 @@ export const Keyboard: Story = {
 		await expect(
 			args.onValueChange,
 		).toHaveBeenLastCalledWith("", expect.anything());
+	},
+};
+
+export const GrowsWithContent: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { value: undefined },
+	render: PlainTextareaField,
+	play: async ({ canvas }) => {
+		const textarea = canvas.getByRole("textbox", {
+			name: LABEL,
+		});
+		const empty = textarea.getBoundingClientRect().height;
+
+		await userEvent.click(textarea);
+		await userEvent.keyboard(
+			"one{Enter}two{Enter}three{Enter}four{Enter}five",
+		);
+
+		const grown = textarea.getBoundingClientRect().height;
+		await expect(grown).toBeGreaterThan(empty);
+		await expect(textarea.scrollHeight).toBe(
+			textarea.clientHeight,
+		);
+
+		await userEvent.keyboard(
+			"{Control>}a{/Control}{Delete}",
+		);
+		await expect(
+			textarea.getBoundingClientRect().height,
+		).toBe(empty);
 	},
 };
 

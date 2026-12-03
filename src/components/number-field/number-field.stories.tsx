@@ -88,10 +88,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {};
 
-export const Placeholder: Story = {
-	args: { placeholder: "For example 8" },
-};
-
 export const Filled: Story = {
 	args: { value: SAMPLE_HOURS },
 };

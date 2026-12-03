@@ -33,7 +33,6 @@ export type TextFieldBaseProps = FieldProps &
 	Pick<
 		TextInputInputProps,
 		| "type"
-		| "placeholder"
 		| "name"
 		| "id"
 		| "autoComplete"

@@ -1,5 +1,5 @@
 @use "../../style/layers.scss";
-@use "../../style/focus.scss" as focus;
+@use "../../style/public/focus.scss" as focus;
 @use "../../style/form.scss" as form;
 
 @layer kit.components {
@@ -34,11 +34,11 @@
 		&[data-invalid] {
 			--_kit-toggle-group-chip-pressed-bg: var(
 				--kit-toggle-group-chip-invalid-pressed-bg,
-				var(--sys-color-error-fg)
+				var(--sys-color-error-solid)
 			);
 			--_kit-toggle-group-chip-pressed-fg: var(
 				--kit-toggle-group-chip-invalid-pressed-fg,
-				var(--sys-color-error-bg)
+				var(--sys-color-error-on-solid)
 			);
 		}
 	}

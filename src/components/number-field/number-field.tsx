@@ -21,10 +21,7 @@ export type NumberFieldProps = FieldProps &
 	> &
 	Pick<
 		NumberInputInputProps,
-		| "placeholder"
-		| "autoComplete"
-		| "enterKeyHint"
-		| "onFocus"
+		"autoComplete" | "enterKeyHint" | "onFocus"
 	> &
 	Readonly<{
 		/** Called once focus has left the control. */
@@ -53,7 +50,6 @@ export const NumberField = ({
 	description,
 	prefix,
 	suffix,
-	placeholder,
 	autoComplete,
 	enterKeyHint,
 	onBlur,
@@ -82,7 +78,6 @@ export const NumberField = ({
 					<NumberInput.Affix>{prefix}</NumberInput.Affix>
 				)}
 				<NumberInput.Input
-					placeholder={placeholder}
 					autoComplete={autoComplete}
 					enterKeyHint={enterKeyHint}
 					onBlur={onBlur}

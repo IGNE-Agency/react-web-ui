@@ -95,7 +95,7 @@ describe("Form.Root", () => {
 		);
 	});
 
-	test("disables and inerts its fields while a submit is in flight", async () => {
+	test("disables its fields, without making them inert, while a submit is in flight", async () => {
 		const form = await setup();
 		expect(form.fieldset).not.toHaveAttribute("disabled");
 		expect(form.fieldset).not.toHaveAttribute("inert");
@@ -108,7 +108,7 @@ describe("Form.Root", () => {
 		await elapse(0);
 
 		expect(form.fieldset).toHaveAttribute("disabled");
-		expect(form.fieldset).toHaveAttribute("inert");
+		expect(form.fieldset).not.toHaveAttribute("inert");
 		expect(form.input).toBeDisabled();
 		expect(form.button.closest("form")).toHaveAttribute(
 			"aria-busy",
@@ -126,35 +126,21 @@ describe("Form.Root", () => {
 		const form = await setup(true);
 
 		expect(form.fieldset).toHaveAttribute("disabled");
-		expect(form.fieldset).toHaveAttribute("inert");
+		expect(form.fieldset).not.toHaveAttribute("inert");
 		expect(form.input).toBeDisabled();
 	});
 });
 
 describe("Form.Submit", () => {
-	test("mounts its live region empty, outside the inert fields", async () => {
-		const { status } = await setup();
+	test("mounts its live region empty, outside the fields", async () => {
+		const { status, fieldset } = await setup();
 
 		expect(status).toBeEmptyDOMElement();
-		expect(status.closest("[inert]")).toBeNull();
+		expect(fieldset).not.toBeNull();
+		expect(fieldset?.contains(status)).toBe(false);
 	});
 
-	test("shows nothing for a submit shorter than 150 ms", async () => {
-		const form = await setup();
-		await act(async () => {
-			if (form.button instanceof HTMLElement) {
-				form.button.click();
-			}
-		});
-		await elapse(140);
-		form.finish();
-		await elapse(1000);
-
-		expect(form.status).toBeEmptyDOMElement();
-		expect(form.button).not.toHaveAttribute("aria-busy");
-	});
-
-	test("announces the wait at 150 ms and holds it at least 200 ms", async () => {
+	test("announces the wait at once, and clears it when the submit ends", async () => {
 		const form = await setup();
 		const status = form.status;
 		await act(async () => {
@@ -162,11 +148,7 @@ describe("Form.Submit", () => {
 				form.button.click();
 			}
 		});
-		await elapse(149);
-		expect(status).toBeEmptyDOMElement();
-		expect(form.button).not.toHaveAttribute("aria-busy");
 
-		await elapse(1);
 		expect(status).toHaveTextContent(BUSY_LABEL);
 		expect(form.button).toHaveAttribute(
 			"aria-busy",
@@ -174,10 +156,8 @@ describe("Form.Submit", () => {
 		);
 
 		form.finish();
-		await elapse(199);
-		expect(status).toHaveTextContent(BUSY_LABEL);
+		await elapse(0);
 
-		await elapse(1);
 		expect(status).toBeEmptyDOMElement();
 		expect(form.button).not.toHaveAttribute("aria-busy");
 		expect(status.isConnected).toBe(true);

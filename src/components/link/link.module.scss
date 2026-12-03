@@ -1,5 +1,5 @@
 @use "../../style/layers.scss";
-@use "../../style/focus.scss" as focus;
+@use "../../style/public/focus.scss" as focus;
 
 @layer kit.components {
 	.link {

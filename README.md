@@ -42,6 +42,24 @@ import "@igne-agency/react-web-ui/tokens.css";
 
 `base.css` is the reset, and sets `isolation: isolate` on `#root`, which base-ui's popups need. `tokens.css` is the kit's default theme, light and dark. All kit CSS sits in cascade layers, so the app's unlayered CSS always wins; how a component is restyled through its `--kit-*` knobs is in [`docs/design-system/token-architecture.mdx`](docs/design-system/token-architecture.mdx#every-custom-property-names-who-owns-it).
 
+An app that writes Sass can use the kit's accessibility mixins, so its own controls get the kit's focus ring and hide text the way the kit does:
+
+```scss
+@use "@igne-agency/react-web-ui/scss/focus" as focus;
+@use "@igne-agency/react-web-ui/scss/visually-hidden" as
+	a11y;
+
+.control {
+	@include focus.ring;
+}
+
+.label {
+	@include a11y.visually-hidden;
+}
+```
+
+`focus` also has `ring-projected`, for a control that publishes `[data-focus-visible]`, and `ring-idle` with `ring-shown`, to drive one element's ring from another's focus. They read the `--sys-*` tokens, so they need a theme loaded.
+
 ## Theming
 
 An app with its own brand builds its own `tokens.css` instead of importing the kit's. Its resolver layers the kit's token files and the app's own overrides:

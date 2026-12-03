@@ -241,6 +241,7 @@
 			"types": "./dist/components/radio-group-field/index.d.ts",
 			"default": "./dist/components/radio-group-field/index.js"
 		},
+		"./scss/*": "./dist/scss/*.scss",
 		"./search-field": {
 			"types": "./dist/components/search-field/index.d.ts",
 			"default": "./dist/components/search-field/index.js"
@@ -342,6 +343,10 @@
 		"./unsaved-changes/tanstack-router": {
 			"types": "./dist/lib/unsaved-changes/tanstack-router.d.ts",
 			"default": "./dist/lib/unsaved-changes/tanstack-router.js"
+		},
+		"./url-field": {
+			"types": "./dist/components/url-field/index.d.ts",
+			"default": "./dist/components/url-field/index.js"
 		}
 	},
 	"scripts": {
@@ -383,11 +388,11 @@
 		"@tanstack/react-query": "^5.105.3",
 		"@tanstack/react-router": "^1.170.46",
 		"@tanstack/react-table": "^9.3.1",
-		"@terrazzo/cli": "^2.10.0",
-		"@terrazzo/parser": "^2.10.0",
-		"@terrazzo/plugin-css": "^2.10.0",
-		"@terrazzo/plugin-js": "^2.10.0",
-		"@terrazzo/token-types": "^2.10.0",
+		"@terrazzo/cli": "^2.11.0",
+		"@terrazzo/parser": "^2.11.0",
+		"@terrazzo/plugin-css": "^2.11.0",
+		"@terrazzo/plugin-js": "^2.11.0",
+		"@terrazzo/token-types": "^2.11.0",
 		"@types/bun": "^1.4.4",
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",

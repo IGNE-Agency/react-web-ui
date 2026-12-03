@@ -217,17 +217,21 @@ type TriggerFocusEvent = Parameters<
 const TriggerStateContext: Context<FieldState> =
 	createContext<FieldState>({});
 
+export type SelectValueProps = Omit<
+	BaseSelect.Value.Props,
+	"placeholder"
+>;
+
 /**
- * The chosen option's label on the trigger, or `placeholder` while nothing is
- * chosen.
+ * The chosen option's label on the trigger, empty while nothing is chosen.
  *
  * @example
- * <Select.Value placeholder="Pick a status" />
+ * <Select.Value />
  */
 const SelectValue = ({
 	className,
 	...props
-}: BaseSelect.Value.Props): ReactNode => (
+}: SelectValueProps): ReactNode => (
 	<BaseSelect.Value
 		className={clsx(style.value, className)}
 		{...props}
@@ -276,7 +280,7 @@ const SelectIcon = ({
  *
  * @example
  * <Select.Trigger>
- * 	<Select.Value placeholder="Pick a status" />
+ * 	<Select.Value />
  * 	<Select.Pending><Spinner size={1} /></Select.Pending>
  * 	<Select.Icon><ExpandMoreIcon /></Select.Icon>
  * </Select.Trigger>
@@ -452,8 +456,6 @@ export type SelectControlProps = Omit<
 	"children"
 > &
 	Readonly<{
-		/** Shown while nothing is selected. */
-		placeholder?: string;
 		/** How far the options have loaded, when they come from a query. */
 		load?: OptionsLoad;
 	}>;
@@ -463,7 +465,6 @@ export type SelectControlProps = Omit<
  * select takes. Reach for the parts where the list needs anything else.
  */
 const SelectControl = ({
-	placeholder,
 	load = OPTIONS_LOADED,
 	state,
 	...props
@@ -479,7 +480,7 @@ const SelectControl = ({
 						: state
 				}
 				{...props}>
-				<SelectValue placeholder={placeholder} />
+				<SelectValue />
 				<SelectPending>
 					<Spinner size={1} />
 				</SelectPending>
@@ -541,7 +542,7 @@ export type SelectParts = Readonly<{
  * @example
  * <Select.Root options={options} value={value} onValueChange={setValue} errors={errors} requiredness="required">
  * 	<Select.Label>Status <Field.Requiredness /></Select.Label>
- * 	<Select.Control placeholder="Pick a status" />
+ * 	<Select.Control />
  * 	<Select.Description>The status the invoice is in now.</Select.Description>
  * 	<Select.Error />
  * </Select.Root>

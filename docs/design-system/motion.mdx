@@ -149,6 +149,8 @@ So an indicator that flashes up for a few frames during a quick refresh helps no
 
 An indicator only indicates while it moves. Movement is the whole signal: a frozen glyph, a bar parked at one width, a placeholder that doesn't breathe, or an animation that has finished all read as an interface that has hung. And its size follows what is waiting: a small one on the line of the control it interrupts, a large one for a whole view.
 
+Not every wait is the same, though. The delay is for a wait whose indicator would change the screen under someone who didn't ask for that: a refresh that would dim a table, or a link that would swap the page for a loading state before what it needs has arrived. A submit is the other kind. The person just pressed the button and expects an answer, so [its busy state shows at once](?path=/docs/components-form--docs#the-submit-button-shows-and-announces-a-wait-at-once), and any navigation that follows waits like any other link.
+
 Here, a busy state waits a moment before it appears, and once it's there it stays for a minimum time, even if the work is already done, so it never flickers. If the wait drags on, it escalates: first [a dim over content that is only stale](?path=/docs/design-system-principles-accessibility--docs#inert-beats-disabled-for-content-that-is-only-stale), then an overlay, then [a retry, offered only when it can help](?path=/docs/design-system-patterns--docs#trying-again-is-offered-only-when-it-can-help).
 
 <DoDont>
@@ -439,7 +441,7 @@ The browser runs this, not an animation mounted in script: the routed region is 
 
 <Details title="A wait announces itself late, and then stays a moment">
 
-A busy state waits out a delay before it appears, and once it has appeared it holds for a minimum duration. If the wait goes on, it escalates: a dim, then an overlay, then a retry. Feed the fetch state to the component that owns that bargain, and let it decide what the user sees. Explained in [The art of waiting](#the-art-of-waiting).
+A busy state waits out a delay before it appears, and once it has appeared it holds for a minimum duration. If the wait goes on, it escalates: a dim, then an overlay, then a retry. Feed the fetch state to the component that owns that bargain, and let it decide what the user sees. A submit is the exception: it answers a press, so [its button shows the wait at once](?path=/docs/components-form--docs#the-submit-button-shows-and-announces-a-wait-at-once). Explained in [The art of waiting](#the-art-of-waiting).
 
 <DoDont>
 <Example kind="do" caption="A refresh that resolves quickly shows nothing at all.">

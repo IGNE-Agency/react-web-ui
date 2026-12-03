@@ -21,6 +21,7 @@ import { TSFTextField } from "../../components/text-field/tsf-text-field.tsx";
 import type { TSFTextareaFieldProps } from "../../components/textarea-field/tsf-textarea-field.tsx";
 import type { TSFTimeFieldProps } from "../../components/time-field/tsf-time-field.tsx";
 import { TSFToggleGroupField } from "../../components/toggle-group-field/tsf-toggle-group-field.tsx";
+import type { TSFUrlFieldProps } from "../../components/url-field/tsf-url-field.tsx";
 import {
 	type AppForm,
 	createAppForm,
@@ -91,6 +92,12 @@ const TimeField: (props: TSFTimeFieldProps) => ReactNode =
 			module => module.TSFTimeField,
 		),
 	);
+const UrlField: (props: TSFUrlFieldProps) => ReactNode =
+	deferred(() =>
+		import("../../components/url-field/tsf-url-field.tsx").then(
+			module => module.TSFUrlField,
+		),
+	);
 
 type FieldComponents = Readonly<{
 	CheckboxField: typeof TSFCheckboxField;
@@ -114,6 +121,7 @@ type FieldComponents = Readonly<{
 	TextareaField: typeof TextareaField;
 	TimeField: typeof TimeField;
 	ToggleGroupField: typeof TSFToggleGroupField;
+	UrlField: typeof UrlField;
 }>;
 
 const fieldComponents: FieldComponents = {
@@ -138,6 +146,7 @@ const fieldComponents: FieldComponents = {
 	TextareaField,
 	TimeField,
 	ToggleGroupField: TSFToggleGroupField,
+	UrlField,
 };
 
 type FormComponents = Readonly<{

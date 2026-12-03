@@ -1,5 +1,5 @@
 @use "../../style/layers.scss";
-@use "../../style/focus.scss" as focus;
+@use "../../style/public/focus.scss" as focus;
 @use "../../style/form.scss" as form;
 @use "../../style/state-layer.scss" as state;
 @use "../../lib/sliding-indicator/sliding-indicator.scss" as
@@ -67,11 +67,11 @@
 
 			--_kit-segmented-control-indicator-bg: var(
 				--kit-segmented-control-indicator-invalid-bg,
-				var(--sys-color-error-fg)
+				var(--sys-color-error-solid)
 			);
 			--_kit-segmented-control-indicator-fg: var(
 				--kit-segmented-control-indicator-invalid-fg,
-				var(--sys-color-error-bg)
+				var(--sys-color-error-on-solid)
 			);
 		}
 

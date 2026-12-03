@@ -55,6 +55,18 @@ export const { useAppForm, withForm, withFieldGroup } =
 
 The first argument holds the field components: each connector under the key a field reaches it by, which is its prefab's name. The second, which is optional, holds the form components, which read several fields at once, such as `TSFFieldGroup`. The hook it returns behaves like TanStack Form's own, and also [takes the user to the first thing to fix after a failed submit](?path=/docs/components-form--docs#a-failed-submit-takes-the-user-to-the-first-thing-to-fix).
 
+Every form the hook builds checks its `onDynamic` validator through TanStack's `revalidateLogic()`: on submit, then on every change. The third argument, also optional, holds the app's defaults: its `validationLogic`, and the `leaveGuard` every form starts from. A form's own options override them.
+
+```ts
+import { revalidateLogic } from "@tanstack/react-form";
+
+createAppForm(fields, forms, {
+	validationLogic: revalidateLogic({
+		modeAfterSubmission: "blur",
+	}),
+});
+```
+
 ## A form
 
 `useAppForm` takes the form's default values, its validators and its submit. The validators are the app's own: the kit ships none, and takes any Standard Schema, such as a Zod schema. A field shows its issues' messages as they are, so the schema writes the copy. Run an async validator, such as a check that a username is free, on blur or submit (`onBlurAsync`, `onSubmitAsync`), never on every keystroke: the field says it is checking while one runs.
@@ -74,11 +86,12 @@ const signUp = z.object({
 export const SignUp = () => {
 	const form = useAppForm({
 		defaultValues: { email: "", name: "" },
-		validators: { onSubmit: signUp },
+		validators: { onDynamic: signUp },
 		onSubmit: ({ value }) => save(value),
 	});
 	return (
-		<Form.Root form={form}>
+		<Form.Root form={form} aria-labelledby="sign-up">
+			<h2 id="sign-up">Sign up</h2>
 			<form.AppField name="email">
 				{field => (
 					<field.EmailField
@@ -104,10 +117,10 @@ export const SignUp = () => {
 };
 ```
 
-- `Form.Root` takes the form and renders the `<form>`. [It submits through the form and leaves validation to the validators](?path=/docs/components-form--docs#the-form-submits-through-its-form-instance-and-validates-nothing-natively), and [holds still while a submit is in flight](?path=/docs/components-form--docs#a-busy-form-holds-still).
+- `Form.Root` takes the form and renders the `<form>`. [It submits through the form and leaves validation to the validators](?path=/docs/components-form--docs#the-form-submits-through-its-form-instance-and-validates-nothing-natively), and [holds still while a submit is in flight](?path=/docs/components-form--docs#a-busy-form-holds-still). `aria-labelledby` names it after its heading, which lets focus wait on the form during a submit.
 - `form.AppField` names the field, and its child reaches the connector registered under that key: `field.EmailField` is `TSFEmailField`. The connector takes the label, the description and the requiredness; the form supplies the value, the errors and the states. [Requiredness is stated, never inferred](?path=/docs/components-field--docs#requiredness-is-stated-never-inferred) from the schema.
 - `Form.Errors` shows the errors that belong to no field, such as a refusal `onSubmitAsync` returns: [errors that belong to no field are the form's](?path=/docs/components-form--docs#errors-that-belong-to-no-field-are-the-forms).
-- `Form.Submit` is the submit button, and `busyLabel` is what it announces while the submit waits: [the submit button announces a wait late, and then holds it](?path=/docs/components-form--docs#the-submit-button-announces-a-wait-late-and-then-holds-it).
+- `Form.Submit` is the submit button, and `busyLabel` is what it announces while the submit waits: [the submit button shows and announces a wait at once](?path=/docs/components-form--docs#the-submit-button-shows-and-announces-a-wait-at-once).
 
 An edited form asks before the page is left. Its `leaveGuard` decides when: [an edited form holds a leave until its policy lets go](?path=/docs/components-form--docs#an-edited-form-holds-a-leave-until-its-policy-lets-go).
 

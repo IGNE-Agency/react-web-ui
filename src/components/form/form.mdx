@@ -24,17 +24,28 @@ import * as FormStories from "./form.stories.tsx";
 
 ### A busy form holds still
 
-While a submit is in flight, or while `busy` says the form waits on other work, its fields sit in a disabled, inert `<fieldset>` and the form is `aria-busy`. Nothing can be changed under a request that is already on its way.
+While a submit is in flight, or while `busy` says the form waits on other work, its fields sit in a disabled `<fieldset>` and the form is `aria-busy`. Nothing can be changed under a request that is already on its way. The fieldset is not `inert`, so assistive technology can still read every field. Everything in the form looks disabled at once, `Form.Submit` included, and so does a `Button` or `IconButton` the form portals out of the fieldset.
+
+A disabled control drops focus. A named form catches it: while it is locked it takes focus itself, without a focus ring. An unnamed form cannot, and focus falls to the page until the submit ends. When the lock ends, focus goes to the first invalid control after a failed submit, else back to what had focus when the lock began, else to `Form.Submit`, else to the form. It moves only while focus is still on the form, or on the page for an unnamed form: focus the user has moved elsewhere is never pulled back.
+
+Name a form with `aria-labelledby` pointing at its heading, or with `aria-label` where it has none. The name is what lets focus wait on the form during a submit.
+
+```tsx
+<h2 id="sign-in">Sign in</h2>
+<Form.Root form={form} aria-labelledby="sign-in">
+	…
+</Form.Root>
+```
 
 ### A failed submit takes the user to the first thing to fix
 
 After a submit the validators refuse, the form hook `createAppForm` builds asks the `Form.Root` the form renders in to move focus to its first invalid control in document order, once the form is enabled again, and the control is scrolled to the middle of the view, instantly under reduced motion. A field hands focus to its invalid control, else to its selected option, else to the first control Tab would reach.
 
-### The submit button announces a wait late, and then holds it
+### The submit button shows and announces a wait at once
 
-`Form.Submit` shows nothing for a submit shorter than 150 ms. Past that it shows a spinner, sets `aria-busy`, and announces `busyLabel`, and once shown it stays at least 200 ms, so a quick answer never flickers. The announcement goes to a live region the root mounts empty, outside the inert fields, before its text ever changes.
+`Form.Submit` shows a spinner, sets `aria-busy` and announces `busyLabel` the moment a submit starts, and stops when it ends. A submit is immediate feedback to a press, not a loading state, so it waits out no delay and holds no minimum: it does not use `useBusyPhase`. The announcement goes to a live region the root mounts empty, outside the fieldset, before its text ever changes.
 
-The spinner is `Form.Pending`, which keeps the same timing and renders whatever it is given, so anything else in the form can show the wait the same way. It is decoration: the submit button announces the wait.
+The spinner is `Form.Pending`, which renders whatever it is given for as long as the form is locked, so anything else in the form can show the wait the same way. It is decoration: the submit button announces the wait.
 
 ```tsx
 <Form.Pending render={<Spinner size={1} />} />
@@ -42,12 +53,27 @@ The spinner is `Form.Pending`, which keeps the same timing and renders whatever 
 
 ### An edited form holds a leave until its policy lets go
 
-While its `leaveGuard` policy returns true for the form's live state, `Form.Root` reports unsaved changes to the page's leave guards, which hold a reload or a navigation and ask before discarding. It stops once the policy returns false or the form unmounts. The default, `whenDirty`, guards while the values differ from their defaults and no submit is in flight. `never` turns the guard off for a form whose edits need not survive leaving, such as a filter; any other `(state) => boolean` is a policy too.
+While its `leaveGuard` policy returns true for the form's live state, `Form.Root` reports unsaved changes to the page's leave guards, which hold a reload or a navigation and ask before discarding. It stops once the policy returns false or the form unmounts. The app sets the default once, in [`createAppForm`](?path=/docs/design-system-setting-up-forms--docs#one-form-hook-per-app), and `Form.Root`'s `leaveGuard` overrides it for one form. An app that sets none gets `whenDirty`, which guards while the values differ from their defaults and no submit is in flight. `never` turns the guard off for a form whose edits need not survive leaving, such as a filter; any other `(state) => boolean` is a policy too.
 
 ```tsx
 <Form.Root form={filters} leaveGuard={never}>
 	…
 </Form.Root>
+```
+
+A form that stays open after saving is clean again because the saved data comes back as its `defaultValues`, through a query invalidation or `setQueryData`. It never calls `form.reset(value)`: the form applies its options again on every render, so the stale `defaultValues` come back on the next one.
+
+```tsx
+const profile = useSuspenseQuery(profileQuery);
+const save = useMutation({
+	mutationFn: saveProfile,
+	onSuccess: saved =>
+		queryClient.setQueryData(profileQuery.queryKey, saved),
+});
+const form = useAppForm({
+	defaultValues: profile.data,
+	onSubmit: ({ value }) => save.mutateAsync(value),
+});
 ```
 
 ### Errors that belong to no field are the form's

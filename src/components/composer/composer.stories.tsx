@@ -35,8 +35,6 @@ type Person = Readonly<{
 }>;
 
 const EDITOR_LABEL = "Comment";
-const PLACEHOLDER =
-	"Write a comment, use @ to mention someone";
 const DRAFT = "Could you take another look?";
 const IMAGE_NAME = "scan.png";
 const CLEAR_LABEL = "Clear draft";
@@ -116,9 +114,6 @@ const ComposerParts = ({
 		</Composer.Attachments>
 		<Composer.AttachmentsError />
 		<Composer.Editor label={EDITOR_LABEL}>
-			<Composer.Placeholder>
-				{PLACEHOLDER}
-			</Composer.Placeholder>
 			<Composer.Mentions
 				label={MENTIONS}
 				sources={[PEOPLE_SOURCE]}
@@ -207,7 +202,6 @@ const meta = {
 	component: Composer,
 	args: {
 		label: EDITOR_LABEL,
-		placeholder: PLACEHOLDER,
 		mentions: { label: MENTIONS, sources: [PEOPLE_SOURCE] },
 		attachments: ATTACHMENT_OPTIONS,
 		maxLength: 2000,
@@ -225,9 +219,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {
 	play: async ({ canvas }) => {
-		await expect(
-			editor(canvas),
-		).toHaveAccessibleDescription(PLACEHOLDER);
+		await expect(editor(canvas)).toHaveAccessibleName(
+			EDITOR_LABEL,
+		);
 		await expect(sendButton(canvas)).toBeDisabled();
 	},
 };
@@ -278,9 +272,9 @@ export const Disabled: Story = {
 export const Parts: Story = {
 	render: ComposerParts,
 	play: async ({ canvas }) => {
-		await expect(
-			editor(canvas),
-		).toHaveAccessibleDescription(PLACEHOLDER);
+		await expect(editor(canvas)).toHaveAccessibleName(
+			EDITOR_LABEL,
+		);
 		await expect(sendButton(canvas)).toBeDisabled();
 	},
 };
@@ -293,6 +287,34 @@ export const Typing: Story = {
 
 		await expect(editor(canvas)).toHaveTextContent(DRAFT);
 		await expect(sendButton(canvas)).toBeEnabled();
+	},
+};
+
+export const GrowsBetweenLineLimits: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { minLines: 2, maxLines: 4 },
+	play: async ({ canvas }) => {
+		const field = editor(canvas);
+		const height = () =>
+			field.getBoundingClientRect().height;
+		const newLine = "{Shift>}{Enter}{/Shift}";
+		const empty = height();
+
+		await userEvent.click(field);
+		await userEvent.keyboard(
+			`one${newLine}two${newLine}three`,
+		);
+		const three = height();
+		await expect(three).toBeGreaterThan(empty);
+
+		await userEvent.keyboard(`${newLine}four`);
+		const four = height();
+		await expect(four).toBeGreaterThan(three);
+
+		await userEvent.keyboard(
+			`${newLine}five${newLine}six${newLine}seven`,
+		);
+		await expect(height()).toBe(four);
 	},
 };
 
