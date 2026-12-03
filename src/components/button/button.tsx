@@ -63,7 +63,7 @@ export type ButtonProps = ButtonBaseProps &
 	}>;
 
 /**
- * Composite button over Material 3's tiers: `primary` is a filled button,
+ * Composite button in three tiers: `primary` is a filled button,
  * `secondary` a tonal one, and `tertiary` a text button. A button whose only
  * content is an icon is an `IconButton`.
  *
