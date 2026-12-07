@@ -28,6 +28,7 @@
 	"breadcrumbs": [
 		"breadcrumbs/breadcrumbs",
 		"button/button",
+		"kbd/kbd",
 		"menu/menu",
 		"spinner/spinner",
 		"tooltip/tooltip"
@@ -59,6 +60,10 @@
 		"tooltip/tooltip"
 	],
 	"combobox-field/react-query": [],
+	"command-palette": [
+		"command-palette/command-palette",
+		"kbd/kbd"
+	],
 	"composer": [
 		"attachment-tile/attachment-tile",
 		"button/button",
@@ -86,6 +91,7 @@
 		"data-table/data-table",
 		"error-text/error-text",
 		"field/field",
+		"number-field/number-field",
 		"pagination/pagination",
 		"select-field/select",
 		"skeleton/skeleton",
@@ -173,6 +179,7 @@
 	"hooks": [],
 	"icon": ["icon/icon"],
 	"icon-provider": [],
+	"kbd": ["kbd/kbd"],
 	"link": ["link/link"],
 	"link-button": ["button/button"],
 	"loading-message": [
@@ -180,7 +187,7 @@
 		"status-message/status-message"
 	],
 	"locale-provider": [],
-	"menu": ["menu/menu"],
+	"menu": ["kbd/kbd", "menu/menu"],
 	"nav": ["nav/nav", "tooltip/tooltip"],
 	"number-field": [
 		"button/button",
@@ -200,6 +207,7 @@
 		"button/button",
 		"error-text/error-text",
 		"field/field",
+		"number-field/number-field",
 		"pagination/pagination",
 		"select-field/select",
 		"spinner/spinner",

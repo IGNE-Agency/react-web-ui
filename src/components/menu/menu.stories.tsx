@@ -3,6 +3,10 @@ import CommentIcon from "@material-design-icons/svg/outlined/comment.svg?react";
 import DownloadIcon from "@material-design-icons/svg/outlined/download.svg?react";
 import MoreVertIcon from "@material-design-icons/svg/outlined/more_vert.svg?react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import {
+	HotkeysProvider,
+	useHotkey,
+} from "@tanstack/react-hotkeys";
 import type { ComponentProps } from "react";
 import {
 	expect,
@@ -32,7 +36,26 @@ const EXPORT = "Export";
 const DOWNLOAD_CSV = "Download as CSV";
 const DOWNLOAD_PDF = "Download as PDF";
 
+const VIEW = "View";
+const WRAP_LINES = "Wrap lines";
+const SHOW_HIDDEN = "Show hidden files";
+const SORT_BY = "Sort by";
+const SORT_NAME = "Name";
+const SORT_DATE = "Date modified";
+const SHARE = "Share";
+const COPY_LINK = "Copy link";
+const EMAIL = "Email";
+const FILE = "File";
+const SAVE = "Save";
+const DUPLICATE = "Duplicate";
+const PRINT = "Print";
+
 const download = fn().mockName("download");
+const save = fn().mockName("save");
+const duplicate = fn().mockName("duplicate");
+const copyLink = fn().mockName("copyLink");
+const email = fn().mockName("email");
+const sortChange = fn().mockName("sortChange");
 const comment = fn().mockName("comment");
 const exportCsv = fn().mockName("exportCsv");
 const exportPdf = fn().mockName("exportPdf");
@@ -297,6 +320,257 @@ export const Touch: Story = {
 		await expect(exportPdf).toHaveBeenCalledOnce();
 		await expect(args.onOpenChange).toHaveBeenCalledTimes(
 			4,
+		);
+	},
+};
+
+const FileMenuItems = () => {
+	const { container } = useOverlayFrame();
+
+	return (
+		<Menu.Content container={container} sideOffset={8}>
+			<Menu.Item hotkey="Mod+S" onClick={save}>
+				{SAVE}
+			</Menu.Item>
+			<Menu.Item hotkey="Mod+Shift+D" onClick={duplicate}>
+				{DUPLICATE}
+			</Menu.Item>
+			<Menu.Item hotkey="Mod+P" disabled>
+				{PRINT}
+			</Menu.Item>
+			<Menu.Separator />
+			<Menu.SubmenuRoot>
+				<Menu.SubmenuTrigger>{SHARE}</Menu.SubmenuTrigger>
+				<Menu.Content container={container}>
+					<Menu.Item
+						hotkey="Mod+Shift+C"
+						onClick={copyLink}>
+						{COPY_LINK}
+					</Menu.Item>
+					<Menu.Item onClick={email}>{EMAIL}</Menu.Item>
+				</Menu.Content>
+			</Menu.SubmenuRoot>
+		</Menu.Content>
+	);
+};
+
+const FileMenu = (props: MenuExampleProps) => {
+	useHotkey("Mod+S", () => save());
+
+	return (
+		<Menu.Root {...props}>
+			<Menu.Trigger
+				render={<Button variant="secondary">{FILE}</Button>}
+			/>
+			<FileMenuItems />
+		</Menu.Root>
+	);
+};
+
+const ControlledFileMenu = (args: MenuExampleProps) => {
+	const props = useControlledMenu(args);
+
+	return <FileMenu {...props} />;
+};
+
+const FileMenuOnWindows = (props: MenuExampleProps) => (
+	<HotkeysProvider defaultOptions={{ platform: "windows" }}>
+		<FileMenu {...props} />
+	</HotkeysProvider>
+);
+
+const ViewMenuItems = () => {
+	const { container } = useOverlayFrame();
+
+	return (
+		<Menu.Content container={container} sideOffset={8}>
+			<Menu.CheckboxItem defaultChecked hotkey="Alt+Z">
+				{WRAP_LINES}
+			</Menu.CheckboxItem>
+			<Menu.CheckboxItem>{SHOW_HIDDEN}</Menu.CheckboxItem>
+			<Menu.Separator />
+			<Menu.Group>
+				<Menu.GroupLabel>{SORT_BY}</Menu.GroupLabel>
+				<Menu.RadioGroup
+					defaultValue="name"
+					onValueChange={sortChange}>
+					<Menu.RadioItem value="name">
+						{SORT_NAME}
+					</Menu.RadioItem>
+					<Menu.RadioItem value="date">
+						{SORT_DATE}
+					</Menu.RadioItem>
+				</Menu.RadioGroup>
+			</Menu.Group>
+		</Menu.Content>
+	);
+};
+
+const ViewMenu = (props: MenuExampleProps) => (
+	<Menu.Root {...props}>
+		<Menu.Trigger
+			render={<Button variant="secondary">{VIEW}</Button>}
+		/>
+		<ViewMenuItems />
+	</Menu.Root>
+);
+
+const ControlledViewMenu = (args: MenuExampleProps) => {
+	const props = useControlledMenu(args);
+
+	return <ViewMenu {...props} />;
+};
+
+const checkbox = (name: string) =>
+	screen.findByRole("menuitemcheckbox", { name });
+
+const radio = (name: string) =>
+	screen.findByRole("menuitemradio", { name });
+
+export const Shortcuts: Story = {
+	render: ControlledFileMenu,
+	play: async () => {
+		await expect(await item(SAVE)).toHaveAttribute(
+			"aria-keyshortcuts",
+		);
+		await expect(await item(SHARE)).not.toHaveAttribute(
+			"aria-keyshortcuts",
+		);
+	},
+};
+
+export const ShortcutKeyboard: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { open: undefined },
+	render: FileMenuOnWindows,
+	play: async ({ canvas }) => {
+		const trigger = canvas.getByRole("button", {
+			name: FILE,
+		});
+
+		await userEvent.click(trigger);
+		await expect(await item(SAVE)).toHaveAttribute(
+			"aria-keyshortcuts",
+			"Control+S",
+		);
+		await expect(await item(DUPLICATE)).toHaveAttribute(
+			"aria-keyshortcuts",
+			"Control+Shift+D",
+		);
+		await userEvent.keyboard("{Escape}");
+		await roleGone("menu");
+
+		await userEvent.keyboard("{Control>}s{/Control}");
+		await expect(save).toHaveBeenCalledOnce();
+	},
+};
+
+export const Submenu: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { open: undefined },
+	render: FileMenu,
+	play: async ({ canvas }) => {
+		const trigger = canvas.getByRole("button", {
+			name: FILE,
+		});
+
+		await userEvent.click(trigger);
+		await userEvent.keyboard("{ArrowDown}");
+		await highlighted(SAVE);
+		await userEvent.keyboard("{End}");
+		await highlighted(SHARE);
+		await userEvent.keyboard("{ArrowRight}");
+		await highlighted(COPY_LINK);
+		await userEvent.keyboard("{ArrowLeft}");
+		await roleGone("menuitem", { name: COPY_LINK });
+		await highlighted(SHARE);
+		await userEvent.keyboard("{Enter}");
+		await highlighted(COPY_LINK);
+		await userEvent.keyboard("{ArrowDown}");
+		await highlighted(EMAIL);
+		await userEvent.keyboard("{Enter}");
+		await roleGone("menu");
+		await expect(email).toHaveBeenCalledOnce();
+
+		await userEvent.click(trigger);
+		await userEvent.click(await item(SHARE));
+		await userEvent.click(await item(COPY_LINK));
+		await roleGone("menu");
+		await expect(copyLink).toHaveBeenCalledOnce();
+
+		await userEvent.pointer({
+			keys: "[TouchA]",
+			target: trigger,
+		});
+		await userEvent.pointer({
+			keys: "[TouchA]",
+			target: await item(SHARE),
+		});
+		await userEvent.pointer({
+			keys: "[TouchA]",
+			target: await item(EMAIL),
+		});
+		await roleGone("menu");
+		await expect(email).toHaveBeenCalledTimes(2);
+	},
+};
+
+export const CheckboxAndRadioItems: Story = {
+	render: ControlledViewMenu,
+	play: async () => {
+		await expect(
+			await checkbox(WRAP_LINES),
+		).toHaveAttribute("aria-checked", "true");
+		await expect(
+			await checkbox(SHOW_HIDDEN),
+		).toHaveAttribute("aria-checked", "false");
+		await expect(await radio(SORT_NAME)).toHaveAttribute(
+			"aria-checked",
+			"true",
+		);
+	},
+};
+
+export const CheckboxAndRadioInput: Story = {
+	tags: ["!dev", "!autodocs"],
+	args: { open: undefined },
+	render: ViewMenu,
+	play: async ({ canvas }) => {
+		const trigger = canvas.getByRole("button", {
+			name: VIEW,
+		});
+
+		await userEvent.click(trigger);
+		await userEvent.keyboard("{ArrowDown}");
+		await userEvent.keyboard("{ArrowDown}");
+		await waitFor(() =>
+			expect(
+				screen.getByRole("menuitemcheckbox", {
+					name: SHOW_HIDDEN,
+				}),
+			).toHaveFocus(),
+		);
+		await userEvent.keyboard(" ");
+		await expect(
+			await checkbox(SHOW_HIDDEN),
+		).toHaveAttribute("aria-checked", "true");
+
+		await userEvent.click(await checkbox(WRAP_LINES));
+		await expect(
+			await checkbox(WRAP_LINES),
+		).toHaveAttribute("aria-checked", "false");
+
+		await userEvent.pointer({
+			keys: "[TouchA]",
+			target: await radio(SORT_DATE),
+		});
+		await expect(await radio(SORT_DATE)).toHaveAttribute(
+			"aria-checked",
+			"true",
+		);
+		await expect(sortChange).toHaveBeenCalledWith(
+			"date",
+			expect.anything(),
 		);
 	},
 };

@@ -35,6 +35,7 @@ export const STORY_ICONS: KitIcons = {
 	clear: <CloseIcon />,
 	close: <CloseIcon />,
 	expand: <ExpandMoreIcon />,
+	submenu: <ChevronRightIcon />,
 	previous: <ChevronLeftIcon />,
 	next: <ChevronRightIcon />,
 	first: <FirstPageIcon />,

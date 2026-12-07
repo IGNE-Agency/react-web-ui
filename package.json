@@ -77,6 +77,10 @@
 			"types": "./dist/components/combobox-field/react-query.d.ts",
 			"default": "./dist/components/combobox-field/react-query.js"
 		},
+		"./command-palette": {
+			"types": "./dist/components/command-palette/index.d.ts",
+			"default": "./dist/components/command-palette/index.js"
+		},
 		"./composer": {
 			"types": "./dist/components/composer/index.d.ts",
 			"default": "./dist/components/composer/index.js"
@@ -184,6 +188,10 @@
 		"./icon-provider": {
 			"types": "./dist/components/icon-provider/index.d.ts",
 			"default": "./dist/components/icon-provider/index.js"
+		},
+		"./kbd": {
+			"types": "./dist/components/kbd/index.d.ts",
+			"default": "./dist/components/kbd/index.js"
 		},
 		"./link": {
 			"types": "./dist/components/link/index.d.ts",
@@ -385,6 +393,7 @@
 		"@svgr/plugin-jsx": "^8.1.0",
 		"@svgr/plugin-svgo": "^8.1.0",
 		"@tanstack/react-form": "^1.33.5",
+		"@tanstack/react-hotkeys": "^0.30.1",
 		"@tanstack/react-query": "^5.105.3",
 		"@tanstack/react-router": "^1.170.46",
 		"@tanstack/react-table": "^9.3.1",
@@ -436,6 +445,7 @@
 		"@lexical/plain-text": "^0.53.0",
 		"@lexical/react": "^0.53.0",
 		"@tanstack/react-form": "^1.33.5",
+		"@tanstack/react-hotkeys": ">=0.30.1 <1",
 		"@tanstack/react-query": "^5.105.3",
 		"@tanstack/react-router": "^1.170.46",
 		"@tanstack/react-table": "^9.3.1",

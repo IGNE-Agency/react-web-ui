@@ -1,16 +1,30 @@
 import { useRender } from "@base-ui/react/use-render";
 import { clsx } from "clsx";
-import type {
-	ComponentPropsWithRef,
-	MouseEvent,
-	ReactElement,
-	ReactNode,
+import {
+	type ComponentPropsWithRef,
+	type FocusEvent,
+	Fragment,
+	type KeyboardEvent,
+	type MouseEvent,
+	type ReactElement,
+	type ReactNode,
+	useState,
 } from "react";
-import { IconButton } from "../button/index.ts";
+import {
+	Button,
+	type ButtonProps,
+	IconButton,
+} from "../button/index.ts";
 import { useCopy } from "../copy-provider/index.ts";
 import { useIcons } from "../icon-provider/index.ts";
 import { useLocale } from "../locale-provider/index.ts";
+import { NumberInput } from "../number-field/number-input.tsx";
 import { Select } from "../select-field/select.tsx";
+import {
+	type PageRangeItem,
+	pageFromEntry,
+	pageRange,
+} from "./page-range.ts";
 import {
 	PaginationContext,
 	type PaginationPage,
@@ -18,7 +32,7 @@ import {
 } from "./pagination-context.ts";
 import style from "./pagination.module.scss";
 
-export type { PaginationPage };
+export type { PageRangeItem, PaginationPage };
 
 export type PaginationRootProps =
 	useRender.ComponentProps<"div"> &
@@ -299,6 +313,281 @@ const PaginationControls = ({
 		},
 	});
 
+export type PaginationPageProps = Omit<
+	ButtonProps,
+	"children" | "variant" | "size" | "icon" | "busy"
+> &
+	Readonly<{
+		/** The page this button goes to, counted from 0. */
+		pageIndex: number;
+	}>;
+
+/**
+ * A button to one page, showing its number. The page on screen is marked
+ * `aria-current="page"` and stays in the tab order; pressing it does nothing.
+ * Its name is the `CopyProvider`'s `pagination.page`.
+ *
+ * @example
+ * <Pagination.Page pageIndex={2} />
+ */
+const PaginationPage = ({
+	pageIndex: target,
+	className,
+	onClick,
+	...props
+}: PaginationPageProps): ReactNode => {
+	const copy = useCopy();
+	const format = new Intl.NumberFormat(useLocale());
+	const { pageIndex, pageCount, onPageIndexChange } =
+		usePagination();
+	const current = target === pageIndex;
+
+	return (
+		<Button
+			variant={current ? "secondary" : "tertiary"}
+			aria-label={copy.pagination.page({
+				pageIndex: target,
+				pageCount,
+			})}
+			aria-current={current ? "page" : undefined}
+			{...props}
+			className={clsx(style.page, className)}
+			onClick={(event: MouseEvent<HTMLButtonElement>) => {
+				onClick?.(event);
+				if (!current) {
+					onPageIndexChange(target);
+				}
+			}}>
+			{format.format(target + 1)}
+		</Button>
+	);
+};
+
+export type PaginationEllipsisProps = Omit<
+	useRender.ComponentProps<"span">,
+	"children"
+>;
+
+/**
+ * The mark that stands for pages left out of a run, hidden from assistive
+ * technology: the page buttons either side carry the numbers.
+ *
+ * @example
+ * <Pagination.Ellipsis />
+ */
+const PaginationEllipsis = ({
+	render,
+	className,
+	ref,
+	...props
+}: PaginationEllipsisProps): ReactElement =>
+	useRender({
+		defaultTagName: "span",
+		render,
+		ref,
+		props: {
+			"aria-hidden": true,
+			...props,
+			className: clsx(style.ellipsis, className),
+		},
+	});
+
+export type PaginationPagesProps = Omit<
+	useRender.ComponentProps<"div">,
+	"children"
+> &
+	Readonly<{
+		/** How many pages show on each side of the current one. @default 1 */
+		siblings?: number;
+		/** How many pages show at the start and at the end. @default 1 */
+		boundaries?: number;
+		/** Renders one slot of the run. Leave it out for a `Page` per page and an `Ellipsis` per gap. */
+		children?: (item: PageRangeItem) => ReactNode;
+	}>;
+
+const renderSlot = (item: PageRangeItem): ReactNode =>
+	item.kind === "page" ? (
+		<PaginationPage pageIndex={item.pageIndex} />
+	) : (
+		<PaginationEllipsis />
+	);
+
+/**
+ * A run of page buttons in a row: the first and last pages, the current page
+ * with its neighbours, and an ellipsis for each gap of two or more pages. The
+ * run keeps its number of slots wherever the current page is.
+ *
+ * @example
+ * <Pagination.Controls>
+ * 	<Pagination.Previous render={previousButton} />
+ * 	<Pagination.Pages />
+ * 	<Pagination.Next render={nextButton} />
+ * </Pagination.Controls>
+ */
+const PaginationPages = ({
+	siblings = 1,
+	boundaries = 1,
+	children = renderSlot,
+	render,
+	className,
+	ref,
+	...props
+}: PaginationPagesProps): ReactElement => {
+	const { pageIndex, pageCount } = usePagination();
+	const items = pageRange({
+		pageIndex,
+		pageCount,
+		siblings,
+		boundaries,
+	});
+
+	return useRender({
+		defaultTagName: "div",
+		render,
+		ref,
+		props: {
+			...props,
+			className: clsx(style.pages, className),
+			children: items.map(item => (
+				<Fragment
+					key={
+						item.kind === "page"
+							? `page-${item.pageIndex}`
+							: `ellipsis-${item.side}`
+					}>
+					{children(item)}
+				</Fragment>
+			)),
+		},
+	});
+};
+
+export type PaginationGoToProps =
+	useRender.ComponentProps<"div"> &
+		Readonly<{
+			/** The `NumberInput` parts. Left out, the `CopyProvider`'s `pagination.goTo` labels a bare `NumberInput.Input`. */
+			children?: ReactNode;
+		}>;
+
+/**
+ * A `NumberInput.Root` that goes to the page typed in it, holding the
+ * `NumberInput` parts it is given in a row. Focus selects the number; Enter,
+ * which never submits a surrounding form, or leaving the field goes;
+ * a number past either end goes to that end, and an empty field goes back to
+ * the page on screen.
+ *
+ * @example
+ * <Pagination.GoTo />
+ */
+const PaginationGoTo = ({
+	render,
+	className,
+	ref,
+	children,
+	onKeyDown,
+	onBlur,
+	onFocus,
+	onMouseDown,
+	onKeyUp,
+	...props
+}: PaginationGoToProps): ReactNode => {
+	const copy = useCopy();
+	const { pageIndex, pageCount, onPageIndexChange } =
+		usePagination();
+	const [entry, setEntry] = useState<number | null>(
+		pageIndex + 1,
+	);
+	const [shown, setShown] = useState(pageIndex);
+	if (shown !== pageIndex) {
+		setShown(pageIndex);
+		setEntry(pageIndex + 1);
+	}
+	const go = () => {
+		const target = pageFromEntry(
+			entry,
+			pageIndex,
+			pageCount,
+		);
+		setEntry(target + 1);
+		if (target !== pageIndex) {
+			onPageIndexChange(target);
+		}
+	};
+	const element = useRender({
+		defaultTagName: "div",
+		render,
+		ref,
+		props: {
+			...props,
+			className: clsx(style.goTo, className),
+			onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+				onKeyDown?.(event);
+				if (
+					event.key === "Enter" &&
+					event.target instanceof HTMLElement
+				) {
+					event.preventDefault();
+					event.target.blur();
+					event.target.focus();
+				}
+			},
+			onBlur: (event: FocusEvent<HTMLDivElement>) => {
+				onBlur?.(event);
+				go();
+			},
+			onKeyUp: (event: KeyboardEvent<HTMLDivElement>) => {
+				onKeyUp?.(event);
+				if (
+					event.key === "Enter" &&
+					event.target instanceof HTMLInputElement
+				) {
+					event.target.select();
+				}
+			},
+			onFocus: (event: FocusEvent<HTMLDivElement>) => {
+				onFocus?.(event);
+				if (event.target instanceof HTMLInputElement) {
+					event.target.select();
+				}
+			},
+			onMouseDown: (event: MouseEvent<HTMLDivElement>) => {
+				onMouseDown?.(event);
+				if (
+					event.target instanceof HTMLInputElement &&
+					event.target.ownerDocument.activeElement !==
+						event.target
+				) {
+					event.preventDefault();
+					event.target.focus();
+				}
+			},
+			children: children ?? (
+				<>
+					<NumberInput.Label>
+						{copy.pagination.goTo}
+					</NumberInput.Label>
+					<NumberInput.Group className={style.goToGroup}>
+						<NumberInput.Input />
+					</NumberInput.Group>
+				</>
+			),
+		},
+	});
+
+	return (
+		<NumberInput.Root
+			className={style.goToField}
+			value={entry}
+			onValueChange={setEntry}
+			format={{ maximumFractionDigits: 0 }}
+			min={1}
+			max={Math.max(pageCount, 1)}
+			step={1}>
+			{element}
+		</NumberInput.Root>
+	);
+};
+
 const PaginationContent = (): ReactNode => {
 	const copy = useCopy();
 	const icons = useIcons();
@@ -389,6 +678,10 @@ export type PaginationParts = typeof Prefab &
 		Previous: typeof PaginationPrevious;
 		Next: typeof PaginationNext;
 		Last: typeof PaginationLast;
+		Pages: typeof PaginationPages;
+		Page: typeof PaginationPage;
+		Ellipsis: typeof PaginationEllipsis;
+		GoTo: typeof PaginationGoTo;
 	}>;
 
 /**
@@ -397,7 +690,9 @@ export type PaginationParts = typeof Prefab &
  * compose another pager: `Root` holds where the list stands, `PageSize` picks
  * rows per page, `Index` says which page is on screen, and `First`, `Previous`,
  * `Next` and `Last`, each rendering the button it is given, step through the
- * pages, in a `Controls` row or on their own.
+ * pages, in a `Controls` row or on their own. `Pages` adds a run of numbered
+ * `Page` buttons, with an `Ellipsis` for each gap, and `GoTo` a field that
+ * goes to the page typed in it.
  *
  * @example
  * <Pagination
@@ -420,5 +715,9 @@ export const Pagination: PaginationParts = Object.assign(
 		Previous: PaginationPrevious,
 		Next: PaginationNext,
 		Last: PaginationLast,
+		Pages: PaginationPages,
+		Page: PaginationPage,
+		Ellipsis: PaginationEllipsis,
+		GoTo: PaginationGoTo,
 	},
 );

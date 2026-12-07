@@ -172,6 +172,11 @@
 				"$type": "color",
 				"$value": "{ref.neutral.450}"
 			},
+			"text-subtle": {
+				"$description": "An annotation beside or above what it describes, such as a shortcut or a group's name, on the surface or a popup only",
+				"$type": "color",
+				"$value": "{ref.neutral.350}"
+			},
 			"text-placeholder": {
 				"$description": "The hint text an empty field shows",
 				"$type": "color",
@@ -186,7 +191,7 @@
 				"$description": "Selected text",
 				"bg": {
 					"$type": "color",
-					"$value": "{ref.neutral.100}"
+					"$value": "{ref.blue.150}"
 				},
 				"fg": {
 					"$type": "color",
@@ -239,6 +244,11 @@
 				"$description": "The quiet hairline that separation rations",
 				"$type": "color",
 				"$value": "{ref.neutral.150}"
+			},
+			"separator": {
+				"$description": "The hairline between groups of items in a popup, quieter than border",
+				"$type": "color",
+				"$value": "{ref.neutral.100}"
 			},
 			"outline": {
 				"$description": "A mark that has to be found: grab bars, scroll thumbs, control outlines",
@@ -326,6 +336,10 @@
 		"font": {
 			"body": {
 				"$description": "Copy",
+				"x-small": {
+					"$type": "typography",
+					"$value": "{ref.font.body.regular.-1}"
+				},
 				"small": {
 					"$type": "typography",
 					"$value": "{ref.font.body.regular.0}"

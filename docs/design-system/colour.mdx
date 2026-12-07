@@ -760,7 +760,7 @@ Three things follow, and they are the difference between a dark theme that works
 	/>
 </DoDont>
 
-**Dark ink is not near-white.** Body text sits about the same distance from its surface in both themes, which in the dark theme is a light grey. Ink pinned to the top of the ramp over a dark surface glares, and it leaves muted ink nowhere to go: muted is one notch closer to the surface than body text, in both themes.
+**Dark ink is not near-white.** Body text sits about the same distance from its surface in both themes, which in the dark theme is a light grey. Ink pinned to the top of the ramp over a dark surface glares, and it leaves muted ink nowhere to go. Muted ink has to read on every surface tier, the deepest included, which in the light theme keeps it close to body text; an annotation that only sits on the surface or a popup, such as a shortcut or a group's name, takes the quieter subtle ink.
 
 <DoDont>
 	<Example
@@ -851,7 +851,7 @@ Whatever a colour says, a word, an icon or a shape says too, for anyone who sees
 
 <Details title="The brand colour is the accent, and a status colour marks a status and nothing else">
 
-Status colours belong on status tags, badges and toasts. Hover, focus, selection and any generic accent take the brand roles, such as the brand container. Explained in [A palette with meaning](#a-palette-with-meaning).
+Status colours belong on status tags, badges and toasts. Hover, focus and any generic accent take the brand roles, such as the brand container. Selected text is the one exception: it takes its own pair, blue unless a brand colour stands clearly apart from every other colour on screen. Explained in [A palette with meaning](#a-palette-with-meaning).
 
 <DoDont>
 <Example kind="do" caption="An avatar fallback or mention pill is brand-tinted.">
@@ -997,7 +997,7 @@ A status role's container and ink are a pair, like the brand fill and its ink: t
 
 <Details title="A mark that has to be found takes the outline role, and a separating line takes the border role">
 
-The outline role is a visible mid-tone for grab bars, scroll thumbs and outlined controls; the border role is the quiet hairline. Neither is ever drawn in muted ink. Explained in [Roles](#roles).
+The outline role is a visible mid-tone for grab bars, scroll thumbs and outlined controls; the border role is the quiet hairline, and the separator role a quieter one between groups of items in a popup. None is ever drawn in muted ink. Explained in [Roles](#roles).
 
 <DoDont>
 <Example kind="do" caption="The grab bar has to be found, so it takes the outline; the hairline stays quiet.">
@@ -1197,7 +1197,7 @@ Two tiers pointed at one step leave whoever needs one of them with the same colo
 
 <Details title="A line role never shares a step with a surface tier">
 
-A border on the same step as the deepest recess leaves a bordered control inside that recess with no border. Explained in [Surfaces](#surfaces).
+A border on the same step as the deepest recess leaves a bordered control inside that recess with no border. The separator role is drawn only inside a popup, on the overlay tier, so it may share a step with a recess it never sits in. Explained in [Surfaces](#surfaces).
 
 </Details>
 
@@ -1319,7 +1319,7 @@ Ramps diverge at the dark end, so each dark status role takes the step that land
 
 <Details title="Dark body text is a light grey, not near-white">
 
-Body text sits about the same distance from its surface in both themes, and muted text one notch closer than that. Explained in [After dark](#after-dark).
+Body text sits about the same distance from its surface in both themes, and muted text below it, as far as the deepest surface tier allows. Explained in [After dark](#after-dark).
 
 <DoDont>
 <Example kind="do" caption="Body ink is a light grey, which leaves muted ink a visible notch to step down.">

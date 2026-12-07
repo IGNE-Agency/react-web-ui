@@ -3,6 +3,7 @@ import axe from "axe-core";
 
 const MUTED_ROLES = [
 	"--sys-color-text-muted",
+	"--sys-color-text-subtle",
 	"--docs-color-muted",
 ];
 

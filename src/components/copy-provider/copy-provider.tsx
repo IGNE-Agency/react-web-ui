@@ -113,8 +113,14 @@ export type KitCopy = Readonly<{
 		last: string;
 		/** The page-size field's label, such as "Rows per page". */
 		pageSize: string;
+		/** The go-to-page field's label, such as "Go to page". */
+		goTo: string;
 		/** What the index says, such as `Page 3 of 12`, from where the list stands. */
 		index: (page: PaginationPage) => string;
+		/** A page button's name, such as "Page 3", from the page it goes to (`pageIndex`, counted from 0) and how many there are. */
+		page: (
+			page: Pick<PaginationPage, "pageIndex" | "pageCount">,
+		) => string;
 	}>;
 	/** The data table. */
 	table: Readonly<{

@@ -18,6 +18,8 @@ export type KitIcons = Readonly<{
 	close: ReactNode;
 	/** The chevron of a control that opens a list, such as an expand icon. */
 	expand?: ReactNode;
+	/** The chevron of a menu item that opens a submenu, such as a right chevron. */
+	submenu?: ReactNode;
 	/** The button that steps back, such as a left chevron. */
 	previous: ReactNode;
 	/** The button that steps forward, such as a right chevron. */
