@@ -2,6 +2,12 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { clsx } from "clsx";
 import type { ComponentProps, ReactNode } from "react";
 import { usePopupEdgePadding } from "../../lib/popup-edge-padding.ts";
+import { useIcons } from "../icon-provider/index.ts";
+import { Kbd } from "../kbd/kbd.tsx";
+import {
+	type KbdHotkey,
+	useHotkeyDisplay,
+} from "../kbd/use-hotkey-display.ts";
 import styles from "./menu.module.scss";
 
 export type MenuRootProps<Payload = unknown> = Omit<
@@ -142,25 +148,65 @@ const Arrow = ({
 	</BaseMenu.Arrow>
 );
 
-export type MenuItemProps = ComponentProps<
-	typeof BaseMenu.Item
->;
+/** The shortcut of an item that runs on one. */
+type MenuHotkeyProps = Readonly<{
+	/**
+	 * The shortcut that runs this item, such as `"Mod+S"` or an app hotkey from
+	 * `useAppHotkeys()`. It shows at the item's end and is announced as its
+	 * `aria-keyshortcuts`; the app binds it.
+	 */
+	hotkey?: KbdHotkey;
+}>;
 
 /**
- * An action. A leading icon goes in its children, before the label.
+ * The shortcut at an item's end, hidden from assistive technology, which
+ * hears it from the item's `aria-keyshortcuts`.
  *
  * @example
- * <Menu.Item onClick={download}><DownloadIcon />Download</Menu.Item>
+ * <ItemShortcut hotkey="Mod+S" />
+ */
+const ItemShortcut = ({
+	hotkey,
+}: MenuHotkeyProps): ReactNode =>
+	hotkey === undefined ? null : (
+		<Kbd
+			aria-hidden
+			variant="inline"
+			hotkey={hotkey}
+			className={styles.shortcut}
+		/>
+	);
+
+export type MenuItemProps = ComponentProps<
+	typeof BaseMenu.Item
+> &
+	MenuHotkeyProps;
+
+/**
+ * An action. A leading icon goes in its children, before the label; its
+ * shortcut, from `hotkey`, shows at its end.
+ *
+ * @example
+ * <Menu.Item hotkey="Mod+D" onClick={download}><DownloadIcon />Download</Menu.Item>
  */
 const Item = ({
+	hotkey,
 	className,
+	children,
 	...props
-}: MenuItemProps): ReactNode => (
-	<BaseMenu.Item
-		className={clsx(styles.item, className)}
-		{...props}
-	/>
-);
+}: MenuItemProps): ReactNode => {
+	const display = useHotkeyDisplay(hotkey);
+
+	return (
+		<BaseMenu.Item
+			aria-keyshortcuts={display?.ariaKeyShortcuts}
+			className={clsx(styles.item, className)}
+			{...props}>
+			{children}
+			<ItemShortcut hotkey={hotkey} />
+		</BaseMenu.Item>
+	);
+};
 
 export type MenuLinkItemProps = ComponentProps<
 	typeof BaseMenu.LinkItem
@@ -183,6 +229,120 @@ const LinkItem = ({
 		{...props}
 	/>
 );
+
+export type MenuCheckboxItemProps = ComponentProps<
+	typeof BaseMenu.CheckboxItem
+> &
+	MenuHotkeyProps;
+
+/**
+ * An item that turns a setting on and off, marked with the `IconProvider`'s
+ * `check` while it is on. It stays open on click unless `closeOnClick` is set.
+ *
+ * @example
+ * <Menu.CheckboxItem checked={wrap} onCheckedChange={setWrap}>Wrap lines</Menu.CheckboxItem>
+ */
+const CheckboxItem = ({
+	hotkey,
+	className,
+	children,
+	...props
+}: MenuCheckboxItemProps): ReactNode => {
+	const icons = useIcons();
+	const display = useHotkeyDisplay(hotkey);
+
+	return (
+		<BaseMenu.CheckboxItem
+			aria-keyshortcuts={display?.ariaKeyShortcuts}
+			className={clsx(styles.item, className)}
+			{...props}>
+			{children}
+			<ItemShortcut hotkey={hotkey} />
+			<BaseMenu.CheckboxItemIndicator
+				keepMounted
+				className={styles.indicator}>
+				{icons.check}
+			</BaseMenu.CheckboxItemIndicator>
+		</BaseMenu.CheckboxItem>
+	);
+};
+
+export type MenuRadioItemProps = ComponentProps<
+	typeof BaseMenu.RadioItem
+> &
+	MenuHotkeyProps;
+
+/**
+ * One choice in a `RadioGroup`, marked with the `IconProvider`'s `check` while
+ * it is chosen. It stays open on click unless `closeOnClick` is set.
+ *
+ * @example
+ * <Menu.RadioItem value="name">Name</Menu.RadioItem>
+ */
+const RadioItem = ({
+	hotkey,
+	className,
+	children,
+	...props
+}: MenuRadioItemProps): ReactNode => {
+	const icons = useIcons();
+	const display = useHotkeyDisplay(hotkey);
+
+	return (
+		<BaseMenu.RadioItem
+			aria-keyshortcuts={display?.ariaKeyShortcuts}
+			className={clsx(styles.item, className)}
+			{...props}>
+			{children}
+			<ItemShortcut hotkey={hotkey} />
+			<BaseMenu.RadioItemIndicator
+				keepMounted
+				className={styles.indicator}>
+				{icons.check}
+			</BaseMenu.RadioItemIndicator>
+		</BaseMenu.RadioItem>
+	);
+};
+
+export type MenuSubmenuTriggerProps = ComponentProps<
+	typeof BaseMenu.SubmenuTrigger
+>;
+
+/**
+ * The item that opens a submenu, with the `IconProvider`'s `submenu` chevron
+ * at its end. It opens on hover, on a click, and on the arrow key that points
+ * into the submenu.
+ *
+ * @example
+ * <Menu.SubmenuRoot>
+ * 	<Menu.SubmenuTrigger>Export</Menu.SubmenuTrigger>
+ * 	<Menu.Content>…</Menu.Content>
+ * </Menu.SubmenuRoot>
+ */
+const SubmenuTrigger = ({
+	className,
+	children,
+	...props
+}: MenuSubmenuTriggerProps): ReactNode => {
+	const icons = useIcons();
+
+	return (
+		<BaseMenu.SubmenuTrigger
+			className={clsx(
+				styles.item,
+				styles.submenuTrigger,
+				className,
+			)}
+			{...props}>
+			{children}
+			{icons.submenu === undefined ? null : (
+				<span aria-hidden className={styles.chevron}>
+					{icons.submenu}
+				</span>
+			)}
+		</BaseMenu.SubmenuTrigger>
+	);
+};
 
 /** A line between groups of items. */
 const Separator = ({
@@ -220,6 +380,11 @@ type MenuParts = Readonly<{
 	Arrow: typeof Arrow;
 	Item: typeof Item;
 	LinkItem: typeof LinkItem;
+	CheckboxItem: typeof CheckboxItem;
+	RadioGroup: typeof BaseMenu.RadioGroup;
+	RadioItem: typeof RadioItem;
+	SubmenuRoot: typeof BaseMenu.SubmenuRoot;
+	SubmenuTrigger: typeof SubmenuTrigger;
 	Separator: typeof Separator;
 	Group: typeof BaseMenu.Group;
 	GroupLabel: typeof GroupLabel;
@@ -228,7 +393,9 @@ type MenuParts = Readonly<{
 
 /**
  * A dropdown menu over base-ui's `Menu`. `Content` bundles the portal,
- * positioner and popup; the unbundled parts stay. Icons are the app's own.
+ * positioner and popup; the unbundled parts stay, and a `SubmenuRoot` nests
+ * another trigger and `Content`. An item's `hotkey` shows its shortcut. Icons
+ * are the app's own.
  *
  * @example
  * <Menu.Root>
@@ -241,7 +408,7 @@ type MenuParts = Readonly<{
  *   />
  *   <Menu.Content sideOffset={8}>
  *     <Menu.Arrow />
- *     <Menu.Item onClick={download}>
+ *     <Menu.Item hotkey="Mod+D" onClick={download}>
  *       <DownloadIcon />
  *       Download
  *     </Menu.Item>
@@ -258,6 +425,11 @@ export const Menu: MenuParts = {
 	Arrow,
 	Item,
 	LinkItem,
+	CheckboxItem,
+	RadioGroup: BaseMenu.RadioGroup,
+	RadioItem,
+	SubmenuRoot: BaseMenu.SubmenuRoot,
+	SubmenuTrigger,
 	Separator,
 	Group: BaseMenu.Group,
 	GroupLabel,

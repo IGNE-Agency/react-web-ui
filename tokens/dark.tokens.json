@@ -140,6 +140,10 @@
 				"$type": "color",
 				"$value": "{ref.neutral.150}"
 			},
+			"text-subtle": {
+				"$type": "color",
+				"$value": "{ref.neutral.150}"
+			},
 			"text-placeholder": {
 				"$type": "color",
 				"$value": "{ref.neutral.150}"
@@ -151,7 +155,7 @@
 			"selection": {
 				"bg": {
 					"$type": "color",
-					"$value": "{ref.neutral.550}"
+					"$value": "{ref.blue.550}"
 				},
 				"fg": {
 					"$type": "color",
@@ -193,6 +197,10 @@
 				"$value": "{ref.neutral.500}"
 			},
 			"border": {
+				"$type": "color",
+				"$value": "{ref.neutral.450}"
+			},
+			"separator": {
 				"$type": "color",
 				"$value": "{ref.neutral.450}"
 			},

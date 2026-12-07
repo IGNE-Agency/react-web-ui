@@ -1,0 +1,61 @@
+@use "../../style/layers.scss";
+@use "../../style/public/visually-hidden.scss" as a11y;
+
+@layer kit.components {
+	.kbd {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--kit-kbd-step-gap, var(--sys-unit-4));
+		font: var(--kit-kbd-font, var(--sys-font-label-small));
+		white-space: nowrap;
+
+		&[data-variant="inline"] {
+			color: var(
+				--kit-kbd-inline-fg,
+				var(--sys-color-text-muted)
+			);
+			font: var(--kit-kbd-inline-font, inherit);
+		}
+	}
+
+	.step {
+		display: inline-flex;
+		gap: var(--kit-kbd-key-gap, var(--sys-unit-1));
+	}
+
+	.key {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		min-inline-size: var(
+			--kit-kbd-key-size,
+			var(--sys-unit-10)
+		);
+		min-block-size: var(
+			--kit-kbd-key-size,
+			var(--sys-unit-10)
+		);
+		border-radius: var(
+			--kit-kbd-key-radius,
+			var(--sys-radius-sm)
+		);
+		background: var(
+			--kit-kbd-key-bg,
+			var(--sys-color-neutral-bg)
+		);
+		padding-inline: var(
+			--kit-kbd-key-pad-x,
+			var(--sys-unit-3)
+		);
+		color: var(
+			--kit-kbd-key-fg,
+			var(--sys-color-neutral-fg)
+		);
+		font: inherit;
+	}
+
+	.name {
+		@include a11y.visually-hidden;
+	}
+}

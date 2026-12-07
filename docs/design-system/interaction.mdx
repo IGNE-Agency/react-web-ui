@@ -353,6 +353,8 @@ Not everything that reacts is a stop for the keyboard. A row that highlights on 
 	/>
 </DoDont>
 
+A keyboard shortcut is a promise too, and it has to hold on every keyboard. <Pull>Bind a shortcut to the letter it is named for, wherever that letter sits.</Pull> On a German keyboard Y and Z trade places, and on a French one A and Q do, so a shortcut bound to a key's position fires on a different letter than the one the menu shows. A letter is on every keyboard. Digits and punctuation aren't, not as they're shown: a French keyboard types its digits with Shift, a German one its slash, and a bracket takes Alt Gr on both, so a shortcut built on one can't be pressed the way the menu says. Where the place is the point, such as four keys in a row that move something, bind the positions instead, and the kit labels each by the keyboard's own layout where the browser tells it.
+
 ## Promises before the click
 
 Before anyone clicks, the screen has already told them what the click will do. The cursor changes shape over something that acts, a line under a word says it leads somewhere, and a different line says it opens something here. These are promises, and the interface keeps them only if they're made the same way every time.
@@ -565,7 +567,7 @@ A solid underline already means one thing: this goes somewhere. <Pull>A trigger 
 
 ## Marks of selection
 
-Selecting is a state too, and the reader drives it. Drag across a paragraph and the browser paints its own opaque blue over the words, a colour that answers to nothing in the palette. <Pull>Where blue means a status, an unclaimed highlight says "status message" across every paragraph the reader drags over.</Pull> So the highlight and the text on it are a pair of roles in every theme, tinted by the brand like anything else that's active, and checked against [the surfaces text actually sits on](?path=/docs/design-system-foundation-colour--docs#surfaces), not just the page.
+Selecting is a state too, and the reader drives it. The highlight and the text on it are a pair of roles in every theme, checked against [the surfaces text actually sits on](?path=/docs/design-system-foundation-colour--docs#surfaces), not just the page. <Pull>A highlight's one job is to stand apart from everything else on screen.</Pull> Blue, the colour browsers paint by default, does that, and the kit's own theme takes it. A brand colour may take its place only if it is clearly different from every other colour in the palette, surfaces and status colours included. A highlight far from blue is one readers may not recognise as a selection, so whoever picks it checks that, and its contrast, before it ships. Following the brand is never a reason on its own.
 
 <DoDont>
 	<Example
@@ -583,24 +585,15 @@ Selecting is a state too, and the reader drives it. Drag across a paragraph and 
 	/>
 	<Example
 		kind="dont"
-		caption="A highlight with the text left as it was, and the browser's own blue, the one colour a status is reserved for."
+		caption="A grey highlight with the text left as it was, a step off the surface and lost on a popup."
 		visual={
-			<div className={styles.stack}>
-				<span className={styles.prose}>
-					Your invoice was{" "}
-					<span className={styles.selectionUnpaired}>
-						submitted on 2 October
-					</span>{" "}
-					and is awaiting review.
-				</span>
-				<span className={styles.prose}>
-					Your invoice was{" "}
-					<span className={styles.selectionBrowser}>
-						submitted on 2 October
-					</span>{" "}
-					and is awaiting review.
-				</span>
-			</div>
+			<span className={styles.prose}>
+				Your invoice was{" "}
+				<span className={styles.selectionUnpaired}>
+					submitted on 2 October
+				</span>{" "}
+				and is awaiting review.
+			</span>
 		}
 	/>
 </DoDont>
@@ -983,6 +976,34 @@ A row that highlights on hover is decoration, and a wrapper label is not the foc
 <tr className={styles.row} onClick={open}>
 	<td>{name}</td>
 </tr>
+```
+
+</Example>
+</DoDont>
+
+</Details>
+
+<Details title="A shortcut names a letter, and a position only where the place is the point">
+
+Bind a shortcut to a letter, which TanStack Hotkeys matches by the character the keyboard types. Bind a position, such as `[KeyQ]` or `[Digit1]`, only for keys chosen for where they sit, and never build a shortcut on punctuation or a bare digit. Show it with `Kbd`, or the `hotkey` of a menu item, from the same value the app binds. Explained in [Where the keyboard is](#where-the-keyboard-is).
+
+<DoDont>
+<Example kind="do" caption="One value binds the shortcut and shows it, and the letter is the one on the key.">
+
+```tsx
+useHotkey(appHotkeys.save, save);
+
+<Menu.Item hotkey={appHotkeys.save} onClick={save}>
+	Save
+</Menu.Item>;
+```
+
+</Example>
+<Example kind="dont" caption="Bound by position and built on punctuation: on a German keyboard the first fires on the key marked Y, and the second takes Shift.">
+
+```tsx
+useHotkey("Mod+[KeyZ]", undo);
+useHotkey("Mod+/", openHelp);
 ```
 
 </Example>

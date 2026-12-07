@@ -89,8 +89,10 @@ export const STORY_COPY: KitCopy = {
 		next: "Next page",
 		last: "Last page",
 		pageSize: "Rows per page",
+		goTo: "Go to page",
 		index: ({ pageIndex, pageCount }) =>
 			`Page ${pageIndex + 1} of ${pageCount}`,
+		page: ({ pageIndex }) => `Page ${pageIndex + 1}`,
 	},
 	table: {
 		selectPage: "Select page",

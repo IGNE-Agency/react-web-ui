@@ -388,3 +388,329 @@ export const Touch: Story = {
 		await expect(pageSizeChange).toHaveBeenCalledWith(10);
 	},
 };
+
+const PageNumbersRow = (
+	args: PaginationProps,
+): ReactElement => (
+	<Pagination.Root {...rootOf(args)}>
+		<Pagination.Controls>
+			<Pagination.Previous render={PREVIOUS_BUTTON} />
+			<Pagination.Pages />
+			<Pagination.Next render={NEXT_BUTTON} />
+		</Pagination.Controls>
+	</Pagination.Root>
+);
+
+const ControlledPageNumbers = (
+	args: PaginationProps,
+): ReactElement => {
+	const [, updateArgs] = useArgs<PaginationProps>();
+
+	return (
+		<PageNumbersRow
+			{...args}
+			onPageIndexChange={pageIndex => {
+				args.onPageIndexChange(pageIndex);
+				updateArgs({ pageIndex });
+			}}
+		/>
+	);
+};
+
+const pageName = (pageIndex: number, pageCount = 12) =>
+	STORY_COPY.pagination.page({ pageIndex, pageCount });
+
+const shownPages = (
+	canvas: Canvas,
+	pageCount = 12,
+): readonly string[] => {
+	const names = new Set(
+		Array.from({ length: pageCount }, (_, pageIndex) =>
+			pageName(pageIndex, pageCount),
+		),
+	);
+	const buttons: readonly HTMLElement[] =
+		canvas.getAllByRole("button");
+	return buttons
+		.map(
+			element => element.getAttribute("aria-label") ?? "",
+		)
+		.filter(name => names.has(name));
+};
+
+const current = (element: HTMLElement) =>
+	expect(element).toHaveAttribute("aria-current", "page");
+
+export const PageNumbers: Story = {
+	render: ControlledPageNumbers,
+	play: async ({ canvas }) => {
+		await expect(shownPages(canvas)).toEqual(
+			[0, 1, 2, 3, 4, 11].map(pageIndex =>
+				pageName(pageIndex),
+			),
+		);
+		await current(button(canvas, pageName(2)));
+		await expect(
+			button(canvas, pageName(1)),
+		).not.toHaveAttribute("aria-current");
+		await expect(
+			button(canvas, pageName(2)),
+		).toHaveTextContent("3");
+	},
+};
+
+export const PageNumbersInTheMiddle: Story = {
+	args: { pageIndex: 5 },
+	render: ControlledPageNumbers,
+	play: async ({ canvas }) => {
+		await expect(shownPages(canvas)).toEqual(
+			[0, 4, 5, 6, 11].map(pageIndex =>
+				pageName(pageIndex),
+			),
+		);
+		await current(button(canvas, pageName(5)));
+	},
+};
+
+export const PageNumbersNearTheEnd: Story = {
+	args: { pageIndex: 10 },
+	render: ControlledPageNumbers,
+	play: async ({ canvas }) => {
+		await expect(shownPages(canvas)).toEqual(
+			[0, 7, 8, 9, 10, 11].map(pageIndex =>
+				pageName(pageIndex),
+			),
+		);
+		await current(button(canvas, pageName(10)));
+	},
+};
+
+export const FewPages: Story = {
+	args: { pageIndex: 1, pageCount: 5 },
+	render: ControlledPageNumbers,
+	play: async ({ canvas }) => {
+		await expect(shownPages(canvas, 5)).toEqual(
+			[0, 1, 2, 3, 4].map(pageIndex =>
+				pageName(pageIndex, 5),
+			),
+		);
+	},
+};
+
+export const PageNumbersKeyboard: Story = {
+	tags: ["!dev", "!autodocs"],
+	render: PageNumbersRow,
+	play: async ({ canvas }) => {
+		await userEvent.tab();
+		await expect(
+			button(canvas, PREVIOUS_LABEL),
+		).toHaveFocus();
+
+		await userEvent.tab();
+		await expect(button(canvas, pageName(0))).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect(pageIndexChange).toHaveBeenLastCalledWith(
+			0,
+		);
+
+		await userEvent.tab();
+		await userEvent.tab();
+		await expect(button(canvas, pageName(2))).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard(" ");
+		await expect(pageIndexChange).toHaveBeenCalledTimes(1);
+
+		await userEvent.tab();
+		await expect(button(canvas, pageName(3))).toHaveFocus();
+		await userEvent.keyboard(" ");
+		await expect(pageIndexChange).toHaveBeenLastCalledWith(
+			3,
+		);
+
+		await userEvent.tab();
+		await userEvent.tab();
+		await expect(
+			button(canvas, pageName(11)),
+		).toHaveFocus();
+	},
+};
+
+export const PageNumbersMouse: Story = {
+	tags: ["!dev", "!autodocs"],
+	render: PageNumbersRow,
+	play: async ({ canvas }) => {
+		await userEvent.click(button(canvas, pageName(11)));
+		await expect(pageIndexChange).toHaveBeenLastCalledWith(
+			11,
+		);
+
+		await userEvent.click(button(canvas, pageName(2)));
+		await expect(pageIndexChange).toHaveBeenCalledTimes(1);
+	},
+};
+
+export const PageNumbersTouch: Story = {
+	tags: ["!dev", "!autodocs"],
+	render: PageNumbersRow,
+	play: async ({ canvas }) => {
+		await userEvent.pointer({
+			keys: "[TouchA]",
+			target: button(canvas, pageName(4)),
+		});
+		await expect(pageIndexChange).toHaveBeenLastCalledWith(
+			4,
+		);
+	},
+};
+
+const GO_TO_LABEL = STORY_COPY.pagination.goTo;
+
+const GoToRow = (args: PaginationProps): ReactElement => (
+	<Pagination.Root {...rootOf(args)}>
+		<Pagination.Index />
+		<Pagination.Controls>
+			<Pagination.Previous render={PREVIOUS_BUTTON} />
+			<Pagination.Next render={NEXT_BUTTON} />
+		</Pagination.Controls>
+		<Pagination.GoTo />
+	</Pagination.Root>
+);
+
+const ControlledGoTo = (
+	args: PaginationProps,
+): ReactElement => {
+	const [, updateArgs] = useArgs<PaginationProps>();
+
+	return (
+		<GoToRow
+			{...args}
+			onPageIndexChange={pageIndex => {
+				args.onPageIndexChange(pageIndex);
+				updateArgs({ pageIndex });
+			}}
+		/>
+	);
+};
+
+const goToField = (canvas: Canvas) =>
+	canvas.getByRole("textbox", { name: GO_TO_LABEL });
+
+export const GoToPage: Story = {
+	render: ControlledGoTo,
+	play: async ({ canvas }) => {
+		await expect(goToField(canvas)).toHaveValue("3");
+	},
+};
+
+const selectsAll = (field: HTMLElement) =>
+	expect(field).toSatisfy(
+		element =>
+			element instanceof HTMLInputElement &&
+			element.selectionStart === 0 &&
+			element.selectionEnd === element.value.length,
+	);
+
+export const GoToPageKeyboard: Story = {
+	tags: ["!dev", "!autodocs"],
+	render: GoToRow,
+	play: async ({ canvas }) => {
+		await userEvent.tab();
+		await userEvent.tab();
+		await userEvent.tab();
+		const field = goToField(canvas);
+		await expect(field).toHaveFocus();
+		await selectsAll(field);
+
+		await userEvent.keyboard("7{Enter}");
+		await expect(pageIndexChange).toHaveBeenLastCalledWith(
+			6,
+		);
+		await expect(field).toHaveFocus();
+		await selectsAll(field);
+
+		await userEvent.keyboard("99{Enter}");
+		await expect(pageIndexChange).toHaveBeenLastCalledWith(
+			11,
+		);
+		await expect(field).toHaveValue("12");
+
+		await userEvent.keyboard("0{Enter}");
+		await expect(pageIndexChange).toHaveBeenLastCalledWith(
+			0,
+		);
+		await expect(field).toHaveValue("1");
+		await expect(pageIndexChange).toHaveBeenCalledTimes(3);
+
+		await userEvent.keyboard("{Backspace}{Enter}");
+		await expect(field).toHaveValue("3");
+		await userEvent.keyboard("3{Enter}");
+		await expect(pageIndexChange).toHaveBeenCalledTimes(3);
+	},
+};
+
+const formSubmit = fn<() => void>().mockName("onSubmit");
+
+const GoToInAForm = (
+	args: PaginationProps,
+): ReactElement => (
+	<form
+		onSubmit={event => {
+			event.preventDefault();
+			formSubmit();
+		}}>
+		<GoToRow {...args} />
+	</form>
+);
+
+export const GoToPageInAForm: Story = {
+	tags: ["!dev", "!autodocs"],
+	render: GoToInAForm,
+	play: async ({ canvas }) => {
+		await userEvent.click(goToField(canvas));
+		await userEvent.keyboard("5{Enter}");
+		await expect(pageIndexChange).toHaveBeenLastCalledWith(
+			4,
+		);
+		await expect(formSubmit).not.toHaveBeenCalled();
+	},
+};
+
+export const GoToPageMouse: Story = {
+	tags: ["!dev", "!autodocs"],
+	render: GoToRow,
+	play: async ({ canvas }) => {
+		const field = goToField(canvas);
+		await userEvent.click(field);
+		await selectsAll(field);
+		await userEvent.keyboard("5");
+		await expect(pageIndexChange).not.toHaveBeenCalled();
+
+		await userEvent.click(
+			canvas.getByText(THIRD_OF_TWELVE, {
+				selector: "[role=status]",
+			}),
+		);
+		await expect(field).not.toHaveFocus();
+		await expect(pageIndexChange).toHaveBeenLastCalledWith(
+			4,
+		);
+	},
+};
+
+export const GoToPageTouch: Story = {
+	tags: ["!dev", "!autodocs"],
+	render: GoToRow,
+	play: async ({ canvas }) => {
+		const field = goToField(canvas);
+		await userEvent.pointer({
+			keys: "[TouchA]",
+			target: field,
+		});
+		await expect(field).toHaveFocus();
+		await selectsAll(field);
+		await userEvent.keyboard("8{Enter}");
+		await expect(pageIndexChange).toHaveBeenLastCalledWith(
+			7,
+		);
+	},
+};

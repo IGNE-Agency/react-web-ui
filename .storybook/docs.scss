@@ -11,6 +11,12 @@
 	color: var(--sys-color-text);
 }
 
+.docs-story :where(:has([data-overlay-frame])) {
+	align-self: stretch;
+	box-sizing: border-box;
+	inline-size: 100%;
+}
+
 @scope (.sbdocs, .docs-preview) to (.kit-preview, .sb-story, .docs-story) {
 	:scope.sbdocs-wrapper {
 		padding-block-end: 0;

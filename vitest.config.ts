@@ -13,6 +13,7 @@ const themes = ["light", "dark"] as const;
 const optimizedDeps: readonly string[] = [
 	"@base-ui/react/accordion",
 	"@base-ui/react/alert-dialog",
+	"@base-ui/react/autocomplete",
 	"@base-ui/react/avatar",
 	"@base-ui/react/checkbox",
 	"@base-ui/react/checkbox-group",
@@ -48,6 +49,7 @@ const optimizedDeps: readonly string[] = [
 	"@lexical/react/LexicalOnChangePlugin",
 	"@lexical/react/LexicalTypeaheadMenuPlugin",
 	"@tanstack/react-form",
+	"@tanstack/react-hotkeys",
 	"@tanstack/react-query",
 	"@tanstack/react-router",
 	"@tanstack/react-table",

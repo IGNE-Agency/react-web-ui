@@ -1,0 +1,156 @@
+@use "../../style/layers.scss";
+@use "../../style/dialog.scss" as dialog;
+@use "../../style/overlay.scss" as overlay;
+@use "../../style/popup.scss" as popup;
+@use "../../style/public/focus.scss" as focus;
+@use "../../style/public/visually-hidden.scss" as a11y;
+
+@layer kit.components {
+	.backdrop {
+		@include overlay.backdrop;
+	}
+
+	.popup {
+		@include dialog.surface;
+
+		top: var(--kit-command-palette-top, 15dvh);
+		display: flex;
+		flex-direction: column;
+		inline-size: min(
+			var(--kit-command-palette-inline-size, 36rem),
+			calc(100dvw - var(--sys-unit-16))
+		);
+		max-block-size: var(
+			--kit-command-palette-max-block-size,
+			min(32rem, calc(85dvh - var(--sys-unit-16)))
+		);
+		border-radius: var(
+			--kit-command-palette-radius,
+			var(--sys-radius-lg)
+		);
+		overflow: hidden;
+		transform: translateX(-50%);
+
+		&[data-starting-style],
+		&[data-ending-style] {
+			transform: translateX(-50%)
+				translateY(calc(-1 * var(--sys-unit-4))) scale(0.96);
+		}
+	}
+
+	.input {
+		@include focus.ring;
+
+		flex-shrink: 0;
+		box-sizing: border-box;
+		margin: var(
+			--kit-command-palette-list-pad,
+			var(--sys-unit-4)
+		);
+		border: none;
+		border-radius: var(
+			--kit-command-palette-input-radius,
+			var(--sys-radius-sm)
+		);
+		background: transparent;
+		padding: var(
+			--kit-command-palette-input-pad,
+			var(--sys-unit-6)
+		);
+		color: inherit;
+		font: var(
+			--kit-command-palette-input-font,
+			var(--sys-font-body-large)
+		);
+		outline-offset: calc(-1 * var(--sys-focus-ring-width));
+	}
+
+	.list {
+		@include popup.thin-scrollbar;
+
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: var(
+			--kit-command-palette-list-pad,
+			var(--sys-unit-4)
+		);
+		scroll-padding-block: var(
+			--kit-command-palette-list-pad,
+			var(--sys-unit-4)
+		);
+		border-block-start: 1px solid
+			var(
+				--kit-command-palette-divider,
+				var(--sys-color-border)
+			);
+
+		&:empty {
+			border-block-start: none;
+			padding: 0;
+		}
+	}
+
+	.empty {
+		@include popup.note;
+
+		padding: var(
+			--kit-command-palette-empty-pad,
+			var(--sys-unit-10) var(--sys-unit-12)
+		);
+	}
+
+	.group + .group {
+		margin-block-start: var(
+			--kit-command-palette-group-gap,
+			var(--sys-unit-4)
+		);
+	}
+
+	.groupLabel {
+		padding: var(
+				--kit-command-palette-group-label-pad-y,
+				var(--sys-unit-2)
+			)
+			var(
+				--kit-command-palette-group-label-pad-x,
+				var(--sys-unit-6)
+			);
+		color: var(
+			--kit-command-palette-group-label-fg,
+			var(--sys-color-text-subtle)
+		);
+		font: var(
+			--kit-command-palette-group-label-font,
+			var(--sys-font-body-x-small)
+		);
+	}
+
+	.item {
+		@include popup.item;
+	}
+
+	.shortcut {
+		flex-shrink: 0;
+		margin-inline-start: auto;
+		padding-inline-start: var(
+			--kit-command-palette-shortcut-gap,
+			var(--sys-unit-8)
+		);
+		--kit-kbd-inline-fg: var(
+			--kit-command-palette-shortcut-fg,
+			var(--sys-color-text-subtle)
+		);
+		--kit-kbd-inline-font: var(
+			--kit-command-palette-shortcut-font,
+			var(--sys-font-body-x-small)
+		);
+
+		[data-highlighted] > & {
+			--kit-kbd-inline-fg: currentcolor;
+		}
+	}
+
+	.close {
+		@include a11y.visually-hidden;
+	}
+}

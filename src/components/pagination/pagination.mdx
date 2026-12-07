@@ -57,4 +57,42 @@ At the first page, first and previous do nothing; at the last, next and last do 
 
 `Pagination.Index` is a polite live region. After next or previous, a screen reader hears the new index without focus moving. Its text is the app's own, from the `CopyProvider`'s `pagination.index`, which receives the root's numbers.
 
+### Page numbers are composed where there is room for them
+
+`Pagination` leaves page numbers out: they need the most width of any part. Where a list has room, compose `Pagination.Pages` between the previous and next steps. It renders a `Pagination.Page` for each page it shows and a `Pagination.Ellipsis` for each gap; pass a function as its children to render a slot another way.
+
+```tsx
+<Pagination.Root {...page}>
+	<Pagination.Controls>
+		<Pagination.Previous render={previousButton} />
+		<Pagination.Pages />
+		<Pagination.Next render={nextButton} />
+	</Pagination.Controls>
+</Pagination.Root>
+```
+
+### The run shows both ends and the current page's neighbours, at a fixed width
+
+`Pagination.Pages` shows the first and last `boundaries` pages and the current page with `siblings` on each side, one of each by default. It always has the same number of slots, so the buttons don't shift under the pointer while someone steps through the pages, and a page button that is wider for a longer number is still never narrower than a round one.
+
+### An ellipsis stands for two or more pages, never one
+
+Where a gap would hide a single page, the run shows that page instead: an ellipsis that saves no room only hides a page. The ellipsis is a drawn mark, not a character, and it is hidden from assistive technology; the numbers either side of it say what it skips.
+
+### The current page is marked, and announced as current
+
+The page on screen takes the tonal fill and `aria-current="page"`. It stays in the tab order and pressing it does nothing. Each page button shows its number in the locale's digits, and its name is the app's own, from the `CopyProvider`'s `pagination.page`, which says that number, such as "Page 3".
+
+### A typed page goes on Enter, and never past either end
+
+`Pagination.GoTo` is a number field for a list long enough that stepping to a page is slow. It goes to the typed page on Enter, or when focus leaves it, and keeps focus there. A number past the last page goes to the last, one before the first to the first, and an empty field goes back to the page on screen. Its label is the app's own, from the `CopyProvider`'s `pagination.goTo`; pass the `NumberInput` parts as its children to lay it out another way.
+
+```tsx
+<Pagination.Root {...page}>
+	<Pagination.Index />
+	<Pagination.Controls>{steps}</Pagination.Controls>
+	<Pagination.GoTo />
+</Pagination.Root>
+```
+
 </DocsPage>

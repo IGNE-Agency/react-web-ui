@@ -11,6 +11,7 @@ import svgr from "vite-plugin-svgr";
 export const storySvgr = (): Plugin =>
 	svgr({
 		svgrOptions: {
+			svgProps: { fill: "currentColor" },
 			plugins: ["@svgr/plugin-svgo", "@svgr/plugin-jsx"],
 			svgoConfig: {
 				multipass: true,

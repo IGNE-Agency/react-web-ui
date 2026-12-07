@@ -937,6 +937,21 @@
 			"body": {
 				"$description": "Everything else: copy, labels, buttons, fields and chips",
 				"regular": {
+					"-1": {
+						"$type": "typography",
+						"$value": {
+							"fontSize": {
+								"value": 0.833,
+								"unit": "rem"
+							},
+							"fontWeight": 400,
+							"lineHeight": 1.4,
+							"letterSpacing": {
+								"value": 0,
+								"unit": "px"
+							}
+						}
+					},
 					"0": {
 						"$type": "typography",
 						"$value": {
@@ -1029,6 +1044,21 @@
 					}
 				},
 				"semibold": {
+					"-1": {
+						"$type": "typography",
+						"$value": {
+							"fontSize": {
+								"value": 0.833,
+								"unit": "rem"
+							},
+							"fontWeight": 600,
+							"lineHeight": 1.4,
+							"letterSpacing": {
+								"value": 0,
+								"unit": "px"
+							}
+						}
+					},
 					"0": {
 						"$type": "typography",
 						"$value": {
@@ -1121,6 +1151,21 @@
 					}
 				},
 				"bold": {
+					"-1": {
+						"$type": "typography",
+						"$value": {
+							"fontSize": {
+								"value": 0.833,
+								"unit": "rem"
+							},
+							"fontWeight": 700,
+							"lineHeight": 1.4,
+							"letterSpacing": {
+								"value": 0,
+								"unit": "px"
+							}
+						}
+					},
 					"0": {
 						"$type": "typography",
 						"$value": {
@@ -1213,6 +1258,21 @@
 					}
 				},
 				"extrabold": {
+					"-1": {
+						"$type": "typography",
+						"$value": {
+							"fontSize": {
+								"value": 0.833,
+								"unit": "rem"
+							},
+							"fontWeight": 800,
+							"lineHeight": 1.4,
+							"letterSpacing": {
+								"value": 0,
+								"unit": "px"
+							}
+						}
+					},
 					"0": {
 						"$type": "typography",
 						"$value": {
@@ -1308,6 +1368,21 @@
 			"label": {
 				"$description": "The body sizes, set tight for a single line: buttons, tabs, labels and chips.",
 				"semibold": {
+					"-1": {
+						"$type": "typography",
+						"$value": {
+							"fontSize": {
+								"value": 0.833,
+								"unit": "rem"
+							},
+							"fontWeight": 600,
+							"lineHeight": 1.2,
+							"letterSpacing": {
+								"value": 0,
+								"unit": "px"
+							}
+						}
+					},
 					"0": {
 						"$type": "typography",
 						"$value": {
@@ -1355,6 +1430,21 @@
 					}
 				},
 				"bold": {
+					"-1": {
+						"$type": "typography",
+						"$value": {
+							"fontSize": {
+								"value": 0.833,
+								"unit": "rem"
+							},
+							"fontWeight": 700,
+							"lineHeight": 1.2,
+							"letterSpacing": {
+								"value": 0,
+								"unit": "px"
+							}
+						}
+					},
 					"0": {
 						"$type": "typography",
 						"$value": {
@@ -1402,6 +1492,21 @@
 					}
 				},
 				"extrabold": {
+					"-1": {
+						"$type": "typography",
+						"$value": {
+							"fontSize": {
+								"value": 0.833,
+								"unit": "rem"
+							},
+							"fontWeight": 800,
+							"lineHeight": 1.2,
+							"letterSpacing": {
+								"value": 0,
+								"unit": "px"
+							}
+						}
+					},
 					"0": {
 						"$type": "typography",
 						"$value": {

@@ -1,0 +1,36 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { DocsPage } from "../../../.storybook/docs-page";
+import * as CommandPaletteStories from "./command-palette.stories.tsx";
+
+<Meta of={CommandPaletteStories} />
+
+<DocsPage>
+
+## Rules
+
+### The app opens the palette with a hotkey of its own
+
+The palette binds nothing. The app opens it with a hotkey bound through TanStack Hotkeys, `Mod+K` by convention, and may also show a `Trigger` that names the same hotkey with a `Kbd`.
+
+```tsx
+const [open, setOpen] = useState(false);
+useHotkey("Mod+K", () => setOpen(true));
+
+<CommandPalette.Root open={open} onOpenChange={setOpen}>
+	…
+</CommandPalette.Root>;
+```
+
+### Enter runs the first match
+
+The list is always open, and the first match is highlighted as the search narrows it, so typing a few letters and pressing Enter runs a command. Running one, by key, click or tap, closes the palette.
+
+### A command shows the shortcut that runs it outside the palette
+
+An item's `hotkey` takes the same value the app binds, shows it at the item's end and announces it as the item's `aria-keyshortcuts`. The palette is where people learn the shortcuts they would otherwise never find.
+
+### Commands come in named groups
+
+Pass `groups`, each with a `label` and its `items`, and render each with a `Group`, its `GroupLabel` and a `Collection`. A short palette may pass `items` instead.
+
+</DocsPage>

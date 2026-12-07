@@ -12,6 +12,23 @@
 		--kit-field-inline-size: auto;
 	}
 
+	.goToField {
+		--kit-field-inline-size: auto;
+	}
+
+	.goTo {
+		display: flex;
+		align-items: center;
+		gap: var(--kit-pagination-go-to-gap, var(--sys-unit-4));
+	}
+
+	.goToGroup {
+		inline-size: var(
+			--kit-pagination-go-to-inline-size,
+			5rem
+		);
+	}
+
 	.pageSize {
 		display: flex;
 		align-items: center;
@@ -31,6 +48,55 @@
 			var(--sys-font-body-medium)
 		);
 		font-variant-numeric: tabular-nums;
+	}
+
+	.pages {
+		display: flex;
+		align-items: center;
+		gap: var(--kit-pagination-pages-gap, var(--sys-unit-2));
+	}
+
+	.page,
+	.ellipsis {
+		--_kit-pagination-page-size: calc(
+			1lh + 2 * var(--sys-unit-6)
+		);
+
+		min-inline-size: var(
+			--kit-pagination-page-size,
+			var(--_kit-pagination-page-size)
+		);
+	}
+
+	.page {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ellipsis {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		block-size: var(
+			--kit-pagination-page-size,
+			var(--_kit-pagination-page-size)
+		);
+		color: var(
+			--kit-pagination-ellipsis-fg,
+			var(--sys-color-text-muted)
+		);
+		font: var(--sys-font-label-medium);
+
+		&::before {
+			inline-size: 1em;
+			block-size: 0.25em;
+			background: radial-gradient(
+					circle closest-side,
+					currentcolor 90%,
+					transparent
+				)
+				0 50% / calc(100% / 3) 100% repeat-x;
+			content: "";
+		}
 	}
 
 	.controls {
